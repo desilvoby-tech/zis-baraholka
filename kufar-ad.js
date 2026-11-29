@@ -103,6 +103,9 @@
   function findOps(q){q=norm(q);if(!q||!OPS)return [];var w=q.split(" ");var out=[];
     for(var i=0;i<OPS.length&&out.length<30;i++){var o=OPS[i],t=norm("№"+o[0]+" "+o[0]+" "+o[1]);if(w.every(function(x){return t.indexOf(x)>=0}))out.push(o)}
     return out}
+  /* логотип Европочты: если владелец положит официальный файл в /img/europost-logo.svg — показываем его, иначе точка и название */
+  function svcBadge(){return '<span class="kdl-logo"><img src="/img/europost-logo.svg" alt="Европочта"><i style="background:'+SVC.europost[1]+'"></i><b>'+SVC.europost[0]+'</b></span>'}
+  function fixLogo(root){var im=root.querySelector(".kdl-logo img");if(!im)return;var no=function(){im.parentNode.classList.add("nologo")};im.addEventListener("error",no);if(im.complete&&!im.naturalWidth)no()}
   function buildDelivery(head,a,dTag){
     var at=a.attrs||{};
     if(!(at.delivery||dTag)) return;
@@ -114,7 +117,7 @@
     if(!mine){var b=mk("button","kdl-buy",esc(label));b.type="button";b.onclick=function(){order(a,p)};w.appendChild(b)}
     else w.appendChild(mk("div","kdl-own","Так покупатели видят доставку: «"+esc(label)+"»"));
     w.appendChild(mk("div","kdl-pay","Оплата при получении на почте (наложенный платёж)"));
-    w.appendChild(mk("div","kdl-svc",'<span><i style="background:'+SVC.europost[1]+'"></i>'+SVC.europost[0]+"</span>"));
+    w.appendChild(mk("div","kdl-svc",svcBadge()));fixLogo(w);
     head.after(w);
   }
   function order(a,p){
