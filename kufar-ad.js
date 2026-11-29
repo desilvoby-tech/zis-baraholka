@@ -126,17 +126,28 @@
     var pr=profile()||{}, nm=String(pr.name||"").trim().split(/\s+/);
     var sh=mk("div","kdl-sheet"),c=mk("form","kdl-card");c.noValidate=true;c.autocomplete="on";
     var f=function(id,lab,attrs,val){return '<label class="flabel" for="'+id+'">'+lab+' <span class="kdl-req">*</span></label><input class="inp" id="'+id+'" '+attrs+' value="'+esc(val||"")+'">'};
-    c.innerHTML='<h2>Купить с доставкой<button type="button" class="kdl-x" aria-label="Закрыть">×</button></h2>'+
-      '<div class="note">«'+esc(a.title||"")+'»</div>'+
-      '<div class="kdl-fixed"><span><i style="background:'+SVC.europost[1]+'"></i>Европочта, до отделения</span><span>Оплата при получении (наложенный платёж)</span><span>Доставка от '+money(p)+' ƃ, точную стоимость считает Европочта</span></div>'+
-      '<span class="flabel">Получатель</span>'+
+    var im=document.querySelector(".adpage .kg-im")||document.getElementById("mMain"),src=im?im.getAttribute("src"):"";
+    var price=a.price_type==="fixed"&&a.price!=null?money(a.price)+"\u00a0ƃ":(a.price_type==="free"?"Бесплатно":"Договорная");
+    c.innerHTML='<h2>Оформление заказа<button type="button" class="kdl-x" aria-label="Закрыть">×</button></h2>'+
+      '<div class="kdl-prod">'+(src?'<img src="'+esc(src)+'" alt="">':'')+'<div><div class="kdl-pt">'+esc(a.title||"")+'</div><div class="kdl-pp">'+price+'</div></div></div>'+
+      '<button type="button" class="kdl-how" aria-expanded="false"><span class="kdl-q">?</span>Как работает Абисто Доставка</button>'+
+      '<div class="kdl-howtxt" hidden><ol>'+
+        '<li><b>Оформите заказ.</b> Выберите отделение Европочты и укажите получателя — продавцу уйдёт сообщение с данными для отправки.</li>'+
+        '<li><b>Продавец отправит посылку</b> Европочтой наложенным платежом и сообщит в чате номер отправления.</li>'+
+        '<li><b>Получите SMS</b> от Европочты, когда посылка придёт в отделение.</li>'+
+        '<li><b>Проверьте и оплатите на месте.</b> В отделении можно осмотреть посылку и только потом оплатить товар и доставку (от '+money(p)+'\u00a0ƃ, точную стоимость считает Европочта).</li>'+
+        '<li><b>Не подошло?</b> Посылку можно не забирать — она вернётся продавцу. Условия возврата уточняйте у продавца в чате.</li>'+
+      '</ol><p class="note">Абисто не берёт комиссию и не принимает деньги: вы платите Европочте при получении, она переводит деньги продавцу.</p></div>'+
+      '<div class="kdl-fixed"><span><i style="background:'+SVC.europost[1]+'"></i>Европочта, до отделения</span><span>Оплата при получении (наложенный платёж)</span><span>Доставка от '+money(p)+'\u00a0ƃ</span></div>'+
+      '<h3 class="kdl-step">1. Где получите товар</h3>'+
+      '<label class="flabel" for="kdOps">Отделение Европочты <span class="kdl-req">*</span></label>'+
+      '<div class="kdl-ac"><input class="inp" id="kdOps" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="kdOpsL" placeholder="Город, улица или номер отделения"><ul class="kdl-acl" id="kdOpsL" role="listbox" hidden></ul></div>'+
+      '<div class="note" id="kdOpsNote">Начните вводить город или улицу — покажем действующие отделения.</div>'+
+      '<h3 class="kdl-step">2. Получатель</h3>'+
       f("kdLast","Фамилия",'maxlength="40" autocomplete="family-name"',nm.length>1?nm[nm.length-1]:"")+
       f("kdFirst","Имя",'maxlength="40" autocomplete="given-name"',nm[0]||"")+
       f("kdMid","Отчество",'maxlength="40" autocomplete="additional-name"',nm.length>2?nm[1]:"")+
       f("kdPhone","Мобильный телефон",'maxlength="20" inputmode="tel" autocomplete="tel" placeholder="+375 29 123-45-67"',pr.phone||"")+
-      '<label class="flabel" for="kdOps">Отделение Европочты <span class="kdl-req">*</span></label>'+
-      '<div class="kdl-ac"><input class="inp" id="kdOps" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="kdOpsL" placeholder="Город, улица или номер отделения"><ul class="kdl-acl" id="kdOpsL" role="listbox" hidden></ul></div>'+
-      '<div class="note" id="kdOpsNote">Начните вводить город или улицу — покажем действующие отделения.</div>'+
       '<div class="err" id="kdErr" hidden></div>'+
       '<button class="btn" type="submit">Отправить заказ продавцу</button>'+
       '<p class="note">Откроется чат с продавцом с готовым сообщением — проверьте и отправьте. Продавец отправит посылку Европочтой, вы оплатите товар и доставку при получении в отделении.</p>';
@@ -146,6 +157,7 @@
     function key(e){if(e.key==="Escape"&&!acOpen()){close();e.stopPropagation()}}
     document.addEventListener("keydown",key,true);addEventListener("hashchange",close);
     sh.onclick=function(e){if(e.target===sh||(e.target.closest&&e.target.closest(".kdl-x")))close()};
+    var how=c.querySelector(".kdl-how"),howt=c.querySelector(".kdl-howtxt");how.onclick=function(){var o=howt.hidden;howt.hidden=!o;how.setAttribute("aria-expanded",o?"true":"false")};
     /* --- выбор отделения --- */
     var inp=c.querySelector("#kdOps"),ul=c.querySelector("#kdOpsL"),note=c.querySelector("#kdOpsNote"),picked=null,act=-1,list=[];
     function acOpen(){return !ul.hidden}
@@ -172,7 +184,7 @@
       try{sessionStorage.setItem("chatDraft",msg)}catch(_){}
       close(); if(ws)ws.click();
     };
-    setTimeout(function(){var x=c.querySelector(v0("kdLast")?"#kdOps":"#kdLast");if(x)x.focus()},50);
+    setTimeout(function(){var x=c.querySelector("#kdOps");if(x)x.focus()},50);
     function v0(id){return (c.querySelector("#"+id).value||"").trim()}
   }
 
@@ -248,6 +260,15 @@
       var id=(c.getAttribute("href").match(/^#ad\/(\d+)/)||[])[1];
       if(id&&seen[id]&&id!==cur&&!c.closest(".recent"))ph.appendChild(mk("span","kc-seen","Просмотрено"))})}
 
+
+  /* ---------- «Развернуть описание» (длинное описание свёрнуто до 5 строк) ---------- */
+  function collapseDesc(){var hs=document.querySelectorAll(".adpage h2");for(var i=0;i<hs.length;i++){if(hs[i].textContent.trim()!=="Описание")continue;
+    var body=hs[i].nextElementSibling;if(!body||body.dataset.kd)return;body.dataset.kd="1";body.classList.add("kd-desc");
+    if(body.scrollHeight<=body.clientHeight+4){body.classList.remove("kd-desc");return}
+    var b=mk("button","kd-more","Развернуть описание <span aria-hidden=\"true\">⌄</span>");b.type="button";b.setAttribute("aria-expanded","false");
+    b.onclick=function(){var o=body.classList.toggle("kd-desc");b.setAttribute("aria-expanded",o?"false":"true");b.innerHTML=o?'Развернуть описание <span aria-hidden="true">⌄</span>':'Свернуть <span aria-hidden="true">⌃</span>'};
+    body.after(b);return}}
+
   /* ---------- Запуск ---------- */
   var pend=false;
   function scan(){pend=false;
@@ -258,6 +279,7 @@
     try{buildTopBar();buildSimilar()}catch(e){console.warn("kufar-ad top",e)}
     try{addTopIcons()}catch(e){console.warn("kufar-ad icons",e)}
     try{decorateCards()}catch(e){console.warn("kufar-ad cards",e)}
+    try{if(document.querySelector(".adpage"))collapseDesc()}catch(e){console.warn("kufar-ad desc",e)}
   }
   new MutationObserver(function(){if(!pend){pend=true;requestAnimationFrame(scan)}}).observe(document.documentElement,{childList:true,subtree:true});
   scan();
