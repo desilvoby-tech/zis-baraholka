@@ -236,6 +236,15 @@
     if(fav){nav.insertBefore(ss,fav);fav.after(bell)}else{nav.appendChild(ss);nav.appendChild(bell)}
   }
 
+
+  /* ---------- Карточки в ленте: сердечко на фото (как у Куфара) и пометка «Просмотрено» ---------- */
+  function viewedSet(){var s={};["zis-viewed2","zis-recent"].forEach(function(k){try{var a=JSON.parse(localStorage.getItem(k)||"[]");(Array.isArray(a)?a:[]).forEach(function(x){var id=x&&typeof x==="object"?x.id:x;if(id!=null)s[String(id)]=1})}catch(e){}});return s}
+  function decorateCards(){var cards=document.querySelectorAll('.grid a.card[href^="#ad/"]:not([data-kc])');if(!cards.length)return;var seen=viewedSet(),cur=String(adId()||"");
+    [].forEach.call(cards,function(c){c.dataset.kc="1";var ph=c.querySelector(".ph");if(!ph)return;
+      var f=c.querySelector(".av-t .fav, .cbody .fav");if(f){f.classList.add("kc-fav");ph.appendChild(f)}if(!ph.querySelector("img"))ph.classList.add("kc-noimg");
+      var id=(c.getAttribute("href").match(/^#ad\/(\d+)/)||[])[1];
+      if(id&&seen[id]&&id!==cur&&!c.closest(".recent"))ph.appendChild(mk("span","kc-seen","Просмотрено"))})}
+
   /* ---------- Запуск ---------- */
   var pend=false;
   function scan(){pend=false;
@@ -245,6 +254,7 @@
     try{fixPostForm()}catch(e){console.warn("kufar-ad post",e)}
     try{buildTopBar();buildSimilar()}catch(e){console.warn("kufar-ad top",e)}
     try{addTopIcons()}catch(e){console.warn("kufar-ad icons",e)}
+    try{decorateCards()}catch(e){console.warn("kufar-ad cards",e)}
   }
   new MutationObserver(function(){if(!pend){pend=true;requestAnimationFrame(scan)}}).observe(document.documentElement,{childList:true,subtree:true});
   scan();
