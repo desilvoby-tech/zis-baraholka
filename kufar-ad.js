@@ -1,4 +1,5 @@
-/* kufar-ad v9 (29.11.2026): корзина, «О Абисто Доставке», район в адресе.
+/* kufar-ad v10 (29.11.2026): меню «Объявления/Профиль», поиск сверху только на главной.
+   kufar-ad v9 (29.11.2026): корзина, «О Абисто Доставке», район в адресе.
    kufar-ad v3 (29.11.2026): на телефоне вместо «крошек» панель ← … поделиться ♡, кнопка «Похожие» на фото.
    kufar-ad (29.11.2026, v2 30.11): доставка только Европочтой с выбором отделения, наложенный платёж, «от 4 ƃ», «Отвечает в течение…».
    kufar-ad (29.11.2026): страница объявления как на Куфаре. Галерея-лента со свайпом и счётчиком «3/8», сердечко на краю фото,
@@ -324,7 +325,18 @@
   var THEME0=null;
   function themeForAd(){var m=document.querySelector('meta[name="theme-color"]');if(!m)return;if(THEME0===null)THEME0=m.getAttribute("content")||"";
     var onAd=!!document.querySelector(".adpage")&&matchMedia("(max-width:860px)").matches;var want=onAd?"#ffffff":THEME0;if(m.getAttribute("content")!==want)m.setAttribute("content",want);
-    document.documentElement.classList.toggle("kad-on",onAd)}
+    document.documentElement.classList.toggle("kad-on",onAd);
+    var cv=typeof currentView==="function"?currentView():"";document.documentElement.classList.toggle("kad-nosrch",matchMedia("(max-width:860px)").matches&&["home","c","cats"].indexOf(cv)<0)}
+
+  /* ---------- 29.11.2026: нижнее меню как у Куфара — «Объявления» (мои объявления + кнопка «Подать объявление») и «Профиль» ---------- */
+  var IC_ADS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M17 13.5v7M13.5 17h7"/></svg>';
+  function fixNav(){var nav=document.querySelector("nav.bottomnav");if(!nav)return;
+    if(!nav.dataset.kn){var p=nav.querySelector('a[data-nav="post"]'),m=nav.querySelector('a[data-nav="my"]');if(!p||!m)return;nav.dataset.kn="1";
+      p.href="#my";p.dataset.nav="my";p.innerHTML=IC_ADS+"Объявления";
+      m.href="#profile";m.dataset.nav="profile";[].slice.call(m.childNodes).forEach(function(n){if(n.nodeType===3&&/Кабинет/.test(n.textContent))n.textContent="Профиль"})}
+    var cv=typeof currentView==="function"?currentView():"";
+    [].forEach.call(nav.querySelectorAll("a[data-nav]"),function(a){var k=a.dataset.nav,on=k===cv||(k==="my"&&(cv==="post"||cv==="edit"));var want=on?"page":"false";if(a.getAttribute("aria-current")!==want)a.setAttribute("aria-current",want)});
+    if(cv==="my"){var vw=document.getElementById("view");if(vw&&!vw.querySelector(".kad-fab")&&vw.firstElementChild){var f=mk("a","kad-fab",'<span aria-hidden="true">+</span>Подать объявление');f.href="#post";vw.appendChild(f)}}}
 
   /* ---------- Запуск ---------- */
   var pend=false;
@@ -338,6 +350,7 @@
     try{decorateCards()}catch(e){console.warn("kufar-ad cards",e)}
     try{if(document.querySelector(".adpage"))collapseDesc()}catch(e){console.warn("kufar-ad desc",e)}
     try{themeForAd()}catch(e){console.warn("kufar-ad theme",e)}
+    try{fixNav()}catch(e){console.warn("kufar-ad nav",e)}
     try{if(document.querySelector(".adpage"))cartPending()}catch(e){console.warn("kufar-ad cart",e)}
   }
   new MutationObserver(function(){if(!pend){pend=true;requestAnimationFrame(scan)}}).observe(document.documentElement,{childList:true,subtree:true});
