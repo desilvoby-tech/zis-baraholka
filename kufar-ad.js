@@ -222,6 +222,20 @@
     var b=mk("button","kg-sim",SIM+"<span>Похожие</span>");b.type="button";b.setAttribute("aria-label","Похожие объявления");
     b.onclick=function(e){e.stopPropagation();box.scrollIntoView({behavior:"smooth",block:"start"})};fr.appendChild(b);fr.classList.add("has-sim")}
 
+
+  /* ---------- Значки в верхней панели (как у Куфара): сохранённые поиски и уведомления ---------- */
+  var IC_SS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M10.5 13.2s-2.6-1.6-3.3-3.2a1.9 1.9 0 0 1 3.3-1.8 1.9 1.9 0 0 1 3.3 1.8c-.7 1.6-3.3 3.2-3.3 3.2z" fill="currentColor" stroke="none"/></svg>';
+  var IC_BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>';
+  function goAndScroll(hash,find){location.hash=hash;var n=0;(function t(){var el=find();if(el){el.scrollIntoView({behavior:"smooth",block:"start"});return}if(++n<30)setTimeout(t,150)})()}
+  function addTopIcons(){var nav=document.querySelector("nav.tb-ic");if(!nav||nav.dataset.ki)return;nav.dataset.ki="1";
+    var fav=nav.querySelector('a[href="#favs"]');
+    var ss=mk("a","",IC_SS);ss.href="#favs";ss.title="Сохранённые поиски";ss.setAttribute("aria-label","Сохранённые поиски");
+    ss.onclick=function(e){e.preventDefault();goAndScroll("#favs",function(){var b=document.getElementById("ssBox");return b&&b.firstElementChild?b:null})};
+    var bell=mk("a","",IC_BELL);bell.href="#profile";bell.title="Уведомления";bell.setAttribute("aria-label","Уведомления");
+    bell.onclick=function(e){e.preventDefault();goAndScroll("#profile",function(){var hs=document.querySelectorAll("h2");for(var i=0;i<hs.length;i++)if(/Уведомления/.test(hs[i].textContent))return hs[i].closest(".panel")||hs[i];return null})};
+    if(fav){nav.insertBefore(ss,fav);fav.after(bell)}else{nav.appendChild(ss);nav.appendChild(bell)}
+  }
+
   /* ---------- Запуск ---------- */
   var pend=false;
   function scan(){pend=false;
@@ -230,6 +244,7 @@
     try{if(document.querySelector(".adpage"))buildReply()}catch(e){console.warn("kufar-ad reply",e)}
     try{fixPostForm()}catch(e){console.warn("kufar-ad post",e)}
     try{buildTopBar();buildSimilar()}catch(e){console.warn("kufar-ad top",e)}
+    try{addTopIcons()}catch(e){console.warn("kufar-ad icons",e)}
   }
   new MutationObserver(function(){if(!pend){pend=true;requestAnimationFrame(scan)}}).observe(document.documentElement,{childList:true,subtree:true});
   scan();
