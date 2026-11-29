@@ -1,4 +1,5 @@
-/* kufar-ad v3 (29.11.2026): на телефоне вместо «крошек» панель ← … поделиться ♡, кнопка «Похожие» на фото.
+/* kufar-ad v9 (29.11.2026): корзина, «О Абисто Доставке», район в адресе.
+   kufar-ad v3 (29.11.2026): на телефоне вместо «крошек» панель ← … поделиться ♡, кнопка «Похожие» на фото.
    kufar-ad (29.11.2026, v2 30.11): доставка только Европочтой с выбором отделения, наложенный платёж, «от 4 ƃ», «Отвечает в течение…».
    kufar-ad (29.11.2026): страница объявления как на Куфаре. Галерея-лента со свайпом и счётчиком «3/8», сердечко на краю фото,
    шапка «цена → название → город → дата → Без торга», блок «Купить с доставкой» с оформлением заказа через чат с продавцом.
@@ -83,7 +84,7 @@
     if(!h1) return; box.dataset.kh="1"; box.classList.add("kad-box");
     var a=ad()||{}, head=mk("div","kad-head"), dTag=!!tags&&/Доставка по Беларуси/.test(tags.textContent);
     if(price)head.appendChild(price); head.appendChild(h1);
-    var where=kv("Где").split(",")[0].trim(), when=kv("Размещено").split("·")[0].trim();
+    var where=a.city?a.city+(a.attrs&&a.attrs.district?", "+a.attrs.district:""):kv("Где").split(",")[0].trim(), when=kv("Размещено").split("·")[0].trim();
     var meta=mk("div","kad-meta",(where?"<div>"+esc(where)+"</div>":"")+(when?"<div>"+esc(when)+"</div>":""));
     if(where||when)head.appendChild(meta);
     var chips=mk("div","kad-chips");
@@ -116,11 +117,64 @@
     var label="Купить с доставкой от "+money(p)+" ƃ";
     if(!mine){var b=mk("button","kdl-buy",esc(label));b.type="button";b.onclick=function(){order(a,p)};w.appendChild(b)}
     else w.appendChild(mk("div","kdl-own","Так покупатели видят доставку: «"+esc(label)+"»"));
-    w.appendChild(mk("div","kdl-pay","Оплата при получении на почте (наложенный платёж)"));
+    if(!mine){var cb=mk("button","kdl-cart","");cb.type="button";
+      var cs=function(){var on=inCart(a.id);cb.innerHTML=CART+"<span>"+(on?"В корзине — открыть":"В корзину")+"</span>";cb.setAttribute("aria-pressed",on?"true":"false")};cs();
+      cb.onclick=function(){if(inCart(a.id))openCart();else{addCart(a);cs()}};w.appendChild(cb)}
+    w.appendChild(mk("div","kdl-pay","Оплата на почте"));
     w.appendChild(mk("div","kdl-svc",svcBadge()));fixLogo(w);
+    var ab=mk("button","kdl-about","О Абисто Доставке");ab.type="button";ab.onclick=function(){aboutDlv(p)};w.appendChild(ab);
     head.after(w);
   }
-  function order(a,p){
+  /* ---------- 29.11.2026: «О Абисто Доставке» и корзина (как на Куфаре: собираем товары, заказ оформляется по каждому продавцу) ---------- */
+  function howHtml(p){return '<ol>'+
+      '<li><b>Оформите заказ.</b> Выберите отделение Европочты и укажите получателя — продавцу уйдёт сообщение с данными для отправки.</li>'+
+      '<li><b>Продавец отправит посылку</b> Европочтой наложенным платежом и сообщит в чате номер отправления.</li>'+
+      '<li><b>Получите SMS</b> от Европочты, когда посылка придёт в отделение.</li>'+
+      '<li><b>Проверьте и оплатите на месте.</b> В отделении можно осмотреть посылку и только потом оплатить товар и доставку (от '+money(p)+'\u00a0ƃ, точную стоимость считает Европочта).</li>'+
+      '<li><b>Не подошло?</b> Посылку можно не забирать — она вернётся продавцу. Условия возврата уточняйте у продавца в чате.</li>'+
+    '</ol><p class="note">Абисто не берёт комиссию и не принимает деньги: вы платите Европочте при получении, она переводит деньги продавцу.</p>'}
+  function sheet(title,html){var sh=mk("div","kdl-sheet"),c=mk("div","kdl-card");c.setAttribute("role","dialog");c.setAttribute("aria-modal","true");c.setAttribute("aria-label",title);
+    c.innerHTML='<h2>'+esc(title)+'<button type="button" class="kdl-x" aria-label="Закрыть">×</button></h2>'+html;sh.appendChild(c);document.body.appendChild(sh);
+    var po=document.body.style.overflow;document.body.style.overflow="hidden";
+    function close(){sh.remove();document.body.style.overflow=po;document.removeEventListener("keydown",key,true);removeEventListener("hashchange",close)}
+    function key(e){if(e.key==="Escape"){close();e.stopPropagation()}}
+    document.addEventListener("keydown",key,true);addEventListener("hashchange",close);
+    sh.onclick=function(e){if(e.target===sh||(e.target.closest&&e.target.closest(".kdl-x")))close()};
+    setTimeout(function(){var x=c.querySelector(".kdl-x");if(x)x.focus()},30);return {c:c,close:close}}
+  function aboutDlv(p){var s=sheet("Абисто Доставка",'<div class="kdl-svc">'+svcBadge()+'</div><div class="kdl-howtxt">'+howHtml(p)+'</div>');fixLogo(s.c)}
+  var CK="abisto-cart";
+  var CART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.3a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.1"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>';
+  function cart(){try{var x=JSON.parse(localStorage.getItem(CK)||"[]");return Array.isArray(x)?x:[]}catch(e){return []}}
+  function saveCart(x){try{localStorage.setItem(CK,JSON.stringify(x.slice(-50)))}catch(e){}syncCart()}
+  function inCart(id){return cart().some(function(i){return String(i.id)===String(id)})}
+  function addCart(a){var im=document.querySelector(".adpage .kg-im")||document.getElementById("mMain");var x=cart().filter(function(i){return String(i.id)!==String(a.id)});
+    x.push({id:a.id,t:a.title||"",pr:a.price_type==="fixed"&&a.price!=null?+a.price:null,ph:im?im.getAttribute("src"):"",s:a.user_id||"",c:a.city||""});saveCart(x)}
+  function rmCart(id){saveCart(cart().filter(function(i){return String(i.id)!==String(id)}))}
+  function syncCart(){var n=cart().length;[].forEach.call(document.querySelectorAll(".kad-cart"),function(b){var bd=b.querySelector(".kad-cn");if(bd){bd.textContent=n>9?"9+":n;bd.hidden=!n}b.setAttribute("aria-label","Корзина"+(n?": "+n:""))})}
+  addEventListener("storage",function(e){if(e.key===CK)syncCart()});
+  function cartBtn(tag,cls){var b=mk(tag,"kad-cart"+(cls?" "+cls:""),CART+'<span class="kad-cn" hidden></span>');if(tag==="button")b.type="button";else b.href="#cart";b.title="Корзина";b.onclick=function(e){e.preventDefault();openCart()};return b}
+  var CART_HELP='<details class="kc-help"><summary>Как работает корзина</summary><ol>'+
+    '<li>В объявлениях с Абисто Доставкой нажимайте «В корзину» — товары сохраняются в этом браузере.</li>'+
+    '<li>В корзине товары собраны по продавцам: каждый продавец отправляет свою посылку.</li>'+
+    '<li>Нажмите «Оформить заказ» у продавца — один раз укажите отделение Европочты и получателя для всех его товаров.</li>'+
+    '<li>Продавцу уйдёт одно сообщение со списком. Оплата — на почте при получении, доставка от '+money(DLV_FROM)+' ƃ за посылку.</li></ol></details>';
+  function openCart(){var items=cart(),groups={},keys=[];items.forEach(function(i){var k=i.s||("x"+i.id);if(!groups[k]){groups[k]=[];keys.push(k)}groups[k].push(i)});
+    var html=items.length?keys.map(function(k,gi){var g=groups[k],sum=0,all=true;g.forEach(function(i){if(i.pr!=null)sum+=i.pr;else all=false});
+      return '<div class="kc-grp"><div class="kc-gh">Продавец '+(keys.length>1?gi+1:"")+(g[0].c?' · '+esc(g[0].c):'')+'</div>'+
+        g.map(function(i){return '<div class="kc-it">'+(i.ph?'<img src="'+esc(i.ph)+'" alt="">':'<span class="kc-ph"></span>')+'<a href="#ad/'+esc(i.id)+'"><span>'+esc(i.t)+'</span><b>'+(i.pr!=null?money(i.pr)+" ƃ":"Цена договорная")+'</b></a><button type="button" class="kc-rm" data-rm="'+esc(i.id)+'" aria-label="Убрать из корзины">×</button></div>'}).join("")+
+        '<div class="kc-sum">'+(all?'Товары: '+money(sum)+' ƃ + ':'')+'доставка от '+money(DLV_FROM)+' ƃ, оплата на почте</div>'+
+        '<button type="button" class="btn" data-go="'+esc(k)+'">Оформить заказ'+(g.length>1?' ('+g.length+')':'')+'</button></div>'}).join("")
+      :'<p class="note">Корзина пуста. Добавляйте товары с Абисто Доставкой кнопкой «В корзину» в объявлении.</p>';
+    var s=sheet("Корзина",'<div class="kc-list">'+html+'</div>'+CART_HELP);
+    s.c.addEventListener("click",function(e){var rm=e.target.closest("[data-rm]");if(rm){rmCart(rm.getAttribute("data-rm"));s.close();openCart();return}
+      var go=e.target.closest("[data-go]");if(go){var g=groups[go.getAttribute("data-go")];if(!g)return;var ids=g.map(function(i){return String(i.id)});
+        try{sessionStorage.setItem("kdlCart",JSON.stringify({id:ids[0],ids:ids}))}catch(_){}s.close();
+        if(String(adId())===ids[0])cartPending();else location.hash="#ad/"+ids[0];return}
+      if(e.target.closest(".kc-it a"))s.close()})}
+  function cartPending(){var x=null;try{x=JSON.parse(sessionStorage.getItem("kdlCart")||"null")}catch(e){}if(!x||String(adId())!==String(x.id))return;
+    if(!document.querySelector(".adpage .kdl-buy"))return;try{sessionStorage.removeItem("kdlCart")}catch(e){}
+    var a=ad();if(!a)return;var list=cart().filter(function(i){return x.ids.indexOf(String(i.id))>=0});order(a,DLV_FROM,list)}
+  function order(a,p,list){list=list&&list.length>1?list:null;
     var ws=document.getElementById("writeSeller")||document.getElementById("barWrite");
     if(!logged()){if(ws)ws.click();return}
     var pr=profile()||{}, nm=String(pr.name||"").trim().split(/\s+/);
@@ -129,15 +183,9 @@
     var im=document.querySelector(".adpage .kg-im")||document.getElementById("mMain"),src=im?im.getAttribute("src"):"";
     var price=a.price_type==="fixed"&&a.price!=null?money(a.price)+"\u00a0ƃ":(a.price_type==="free"?"Бесплатно":"Договорная");
     c.innerHTML='<h2>Оформление заказа<button type="button" class="kdl-x" aria-label="Закрыть">×</button></h2>'+
-      '<div class="kdl-prod">'+(src?'<img src="'+esc(src)+'" alt="">':'')+'<div><div class="kdl-pt">'+esc(a.title||"")+'</div><div class="kdl-pp">'+price+'</div></div></div>'+
+      '<div class="kdl-prod">'+(src?'<img src="'+esc(src)+'" alt="">':'')+'<div><div class="kdl-pt">'+esc(a.title||"")+'</div><div class="kdl-pp">'+price+'</div>'+(list?'<div class="note">и ещё '+(list.length-1)+' из корзины — у этого же продавца</div>':'')+'</div></div>'+
       '<button type="button" class="kdl-how" aria-expanded="false"><span class="kdl-q">?</span>Как работает Абисто Доставка</button>'+
-      '<div class="kdl-howtxt" hidden><ol>'+
-        '<li><b>Оформите заказ.</b> Выберите отделение Европочты и укажите получателя — продавцу уйдёт сообщение с данными для отправки.</li>'+
-        '<li><b>Продавец отправит посылку</b> Европочтой наложенным платежом и сообщит в чате номер отправления.</li>'+
-        '<li><b>Получите SMS</b> от Европочты, когда посылка придёт в отделение.</li>'+
-        '<li><b>Проверьте и оплатите на месте.</b> В отделении можно осмотреть посылку и только потом оплатить товар и доставку (от '+money(p)+'\u00a0ƃ, точную стоимость считает Европочта).</li>'+
-        '<li><b>Не подошло?</b> Посылку можно не забирать — она вернётся продавцу. Условия возврата уточняйте у продавца в чате.</li>'+
-      '</ol><p class="note">Абисто не берёт комиссию и не принимает деньги: вы платите Европочте при получении, она переводит деньги продавцу.</p></div>'+
+      '<div class="kdl-howtxt" hidden>'+howHtml(p)+'</div>'+
       '<div class="kdl-fixed"><span><i style="background:'+SVC.europost[1]+'"></i>Европочта, до отделения</span><span>Оплата при получении (наложенный платёж)</span><span>Доставка от '+money(p)+'\u00a0ƃ</span></div>'+
       '<h3 class="kdl-step">1. Где получите товар</h3>'+
       '<label class="flabel" for="kdOps">Отделение Европочты <span class="kdl-req">*</span></label>'+
@@ -178,10 +226,11 @@
         !/^375(25|29|33|44)\d{7}$/.test(ph)?"Укажите мобильный номер в формате +375 29 123-45-67.":!picked?"Выберите отделение Европочты из списка.":"";
       var er=c.querySelector("#kdErr");if(bad){er.textContent=bad;er.hidden=false;return}
       var tel="+"+ph.slice(0,3)+" "+ph.slice(3,5)+" "+ph.slice(5,8)+"-"+ph.slice(8,10)+"-"+ph.slice(10);
-      var msg="Здравствуйте! Хочу купить «"+(a.title||"")+"» с доставкой.\n"+
+      var msg=(list?"Здравствуйте! Хочу купить с доставкой:\n"+list.map(function(i){return "— «"+i.t+"»"+(i.pr!=null?", "+money(i.pr)+"\u00a0ƃ":"")}).join("\n")+"\n":"Здравствуйте! Хочу купить «"+(a.title||"")+"» с доставкой.\n")+
         "Доставка: Европочта, до отделения\n"+"Оплата: при получении (наложенный платёж)\n"+
         "Получатель: "+v("kdLast")+" "+v("kdFirst")+" "+v("kdMid")+"\n"+"Телефон: "+tel+"\n"+"Отделение: "+opsLabel(picked);
       try{sessionStorage.setItem("chatDraft",msg)}catch(_){}
+      (list||[a]).forEach(function(i){rmCart(i.id)});
       close(); if(ws)ws.click();
     };
     setTimeout(function(){var x=c.querySelector("#kdOps");if(x)x.focus()},50);
@@ -230,8 +279,8 @@
       if(document.getElementById("mReport"))items.push(["Пожаловаться",function(){document.getElementById("mReport").click()},"danger"]);
       items.forEach(function(it){var b=mk("button",it[2]||"",esc(it[0]));b.type="button";b.setAttribute("role","menuitem");b.onclick=function(){m.remove();it[1]()};m.appendChild(b)});
       bar.appendChild(m);setTimeout(function(){document.addEventListener("click",function h(){m.remove();document.removeEventListener("click",h)})},0)};
-    bar.appendChild(back);bar.appendChild(sp);bar.appendChild(more);if(document.getElementById("mShare"))bar.appendChild(shr);bar.appendChild(fav);
-    page.parentNode.insertBefore(bar,page);sync();
+    bar.appendChild(back);bar.appendChild(sp);bar.appendChild(more);if(document.getElementById("mShare"))bar.appendChild(shr);bar.appendChild(cartBtn("button","kad-ib"));bar.appendChild(fav);
+    page.parentNode.insertBefore(bar,page);sync();syncCart();
   }
   function buildSimilar(){var fr=document.querySelector(".adpage .kg-frame");if(!fr||fr.dataset.ks)return;var box=simBox();if(!box)return;fr.dataset.ks="1";
     var b=mk("button","kg-sim",SIM+"<span>Похожие</span>");b.type="button";b.setAttribute("aria-label","Похожие объявления");
@@ -249,6 +298,7 @@
     var bell=mk("a","",IC_BELL);bell.href="#profile";bell.title="Уведомления";bell.setAttribute("aria-label","Уведомления");
     bell.onclick=function(e){e.preventDefault();goAndScroll("#profile",function(){var hs=document.querySelectorAll("h2");for(var i=0;i<hs.length;i++)if(/Уведомления/.test(hs[i].textContent))return hs[i].closest(".panel")||hs[i];return null})};
     if(fav){nav.insertBefore(ss,fav);fav.after(bell)}else{nav.appendChild(ss);nav.appendChild(bell)}
+    bell.after(cartBtn("a"));syncCart();
   }
 
 
@@ -288,6 +338,7 @@
     try{decorateCards()}catch(e){console.warn("kufar-ad cards",e)}
     try{if(document.querySelector(".adpage"))collapseDesc()}catch(e){console.warn("kufar-ad desc",e)}
     try{themeForAd()}catch(e){console.warn("kufar-ad theme",e)}
+    try{if(document.querySelector(".adpage"))cartPending()}catch(e){console.warn("kufar-ad cart",e)}
   }
   new MutationObserver(function(){if(!pend){pend=true;requestAnimationFrame(scan)}}).observe(document.documentElement,{childList:true,subtree:true});
   scan();
