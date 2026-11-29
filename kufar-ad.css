@@ -145,3 +145,6 @@
 }
 :root[data-theme="dark"] .kad-menu{background:#232a38}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kad-menu{background:#232a38}}
+
+/* ---- v4: город и дата в карточках на одном уровне (прижаты к низу карточки) ---- */
+html body .grid .card .cbody>.meta{margin-top:auto}
