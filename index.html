@@ -12,7 +12,7 @@
 <meta property="og:locale" content="ru_BY">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://abisto.by/#site","url":"https://abisto.by/","name":"Абисто","alternateName":"Abisto","inLanguage":"ru-BY","potentialAction":{"@type":"SearchAction","target":"https://abisto.by/?q={search_term_string}","query-input":"required name=search_term_string"}},{"@type":"Organization","@id":"https://abisto.by/#org","name":"Абисто","url":"https://abisto.by/","logo":"https://abisto.by/apple-touch-icon.png","areaServed":"BY"}]}</script>
 <meta name="theme-color" content="#00B4EE">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
@@ -668,7 +668,7 @@ header .search{overflow:visible}
   </div></div>
   <div class="wrap hrow">
     <a class="logo" href="#" aria-label="Абисто, на главную">
-      <img class="logo-mark logo-img" src="logo.svg" alt="Абисто" width="40" height="40">
+      <img class="logo-mark logo-img" src="logo.svg?v=2" alt="Абисто" width="40" height="40">
       <span class="logo-txt">Abisto<small>Объявления по Беларуси</small></span>
     </a>
     <button class="catalog-btn" id="catBtn" type="button" aria-expanded="false" aria-controls="mega"><span class="cb-ic" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">Категории</span></button>
@@ -710,6 +710,10 @@ header .search{overflow:visible}
 <script>
 "use strict";
 /* ================= ДАННЫЕ ================= */
+/* 29.11.2026: районы областных центров — показываются в объявлении («Минск, Московский»), хранятся в attrs.district */
+const DISTRICTS={"Минск":["Заводской","Ленинский","Московский","Октябрьский","Партизанский","Первомайский","Советский","Фрунзенский","Центральный"],"Брест":["Ленинский","Московский"],"Витебск":["Железнодорожный","Октябрьский","Первомайский"],"Гомель":["Железнодорожный","Новобелицкий","Советский","Центральный"],"Гродно":["Ленинский","Октябрьский"],"Могилёв":["Ленинский","Октябрьский"]};
+const distOf=a=>{const x=a&&a.attrs&&a.attrs.district;return x&&DISTRICTS[a.city]&&DISTRICTS[a.city].includes(x)?x:""};
+const whereOf=a=>{const ds=distOf(a);return ds?a.city+", "+ds:(a.region&&a.region!==a.city?a.city+", "+a.region:a.city)};
 const REGIONS = {
   "Минск":["Минск"],
   "Брестская обл.":["Брест","Барановичи","Пинск","Кобрин","Берёза","Лунинец","Ивацевичи","Пружаны","Иваново","Дрогичин","Ганцевичи","Жабинка","Микашевичи","Белоозёрск","Столин","Малорита","Ляховичи","Каменец","Высокое","Давид-Городок","Коссово","Антополь","Домачево","Логишин","Ружаны","Телеханы","Шерешево","Большая Мотыкалы","Чернавчицы"],
@@ -1089,7 +1093,7 @@ function card(a){
     <div class="ph">${n?"":catPh(a.cat)}${n?`<img alt="${esc(a.title||"")}" loading="lazy" src="${esc(photoUrl(a.photos[0],true))}">`:""}${n>1?`<span class="np">${n} фото</span>`:""}
       <button type="button" class="fav" data-fav="${a.id}" aria-pressed="${favs.has(a.id)}" aria-label="В избранное">${HEART}</button></div>
     <div class="cbody">${fmtPrice(a)}<div class="ctitle">${esc(a.title)}</div>${tags?`<div class="tags">${tags}</div>`:""}
-      <div class="meta"><span>${esc(a.city)}</span><span>${esc(fmtDate(a.bumped_at))}</span></div></div></a>`;
+      <div class="meta"><span>${esc(a.city)}${distOf(a)?", "+esc(distOf(a)):""}</span><span>${esc(fmtDate(a.bumped_at))}</span></div></div></a>`;
 }
 const grid=(items,list)=>`<div class="grid${list?" list":""}">${items.map(card).join("")}</div>`;
 let layoutMode=lsGet("zis-layout","grid");
@@ -1460,7 +1464,7 @@ async function renderAd(id,fresh){
         ${photos.length>1?`<div class="thumbs">${photos.map((p,i)=>`<button data-th="${i}" aria-current="${i===0}" aria-label="Фото ${i+1}"><img alt="" loading="lazy" src="${esc(photoUrl(p,true))}"></button>`).join("")}</div>`:""}</div>
       ${attrs?`<div class="box"><h2 class="sub2">Характеристики</h2><dl class="attrs">${attrs}</dl></div>`:""}
       <div class="box"><h2 class="sub2">Описание</h2><div class="desc">${a.descr?esc(a.descr):'<span class="note">Продавец не добавил описание.</span>'}</div>
-        <dl class="kv">${hasCond(a.cat)?`<dt>Состояние</dt><dd>${a.cond==="new"?"Новое":"Б/у"}</dd>`:""}<dt>Где</dt><dd>${esc(a.city)}, ${esc(a.region)}</dd><dt>Размещено</dt><dd>${esc(fmtDate(a.created_at))}${a.bumped_at!==a.created_at?` · поднято ${esc(fmtDate(a.bumped_at))}`:""}</dd><dt>Просмотры</dt><dd>${a.views}</dd><dt>Номер</dt><dd>${a.id}</dd></dl></div>
+        <dl class="kv">${hasCond(a.cat)?`<dt>Состояние</dt><dd>${a.cond==="new"?"Новое":"Б/у"}</dd>`:""}<dt>Где</dt><dd>${esc(whereOf(a))}</dd><dt>Размещено</dt><dd>${esc(fmtDate(a.created_at))}${a.bumped_at!==a.created_at?` · поднято ${esc(fmtDate(a.bumped_at))}`:""}</dd><dt>Просмотры</dt><dd>${a.views}</dd><dt>Номер</dt><dd>${a.id}</dd></dl></div>
       <div class="box" id="adReviews" hidden></div>
       <div id="similar"></div>
     </div>
@@ -1570,6 +1574,7 @@ async function renderPost(editId){
     <div class="panel">
       <div class="row2"><div class="field"><label for="pRegion">Область</label><select class="inp" id="pRegion">${regionOptions(d.region,"Выберите область")}</select></div>
       <div class="field"><label for="pCity">Город</label><select class="inp" id="pCity" ${d.region?"":"disabled"}>${cityOptions(d.region,d.city,"Выберите город")}</select></div></div>
+      ${DISTRICTS[d.city]?`<div class="field"><label for="pDistrict">Район</label><select class="inp" id="pDistrict" data-attr="district"><option value="">Не указан</option>${DISTRICTS[d.city].map(x=>`<option ${d.attrs&&d.attrs.district===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>`:""}
       <div class="row2"><div class="field"><label for="pPhone">Телефон</label><input class="inp" id="pPhone" maxlength="20" inputmode="tel" placeholder="+375 29 123-45-67" value="${esc(d.phone||"")}" autocomplete="tel"></div>
       <label class="chk" style="align-self:end;padding-bottom:10px"><input type="checkbox" id="pShowPhone" ${d.show_phone?"checked":""}> Показывать телефон в объявлении</label></div>
       <p class="note">Покупатели смогут написать вам в сообщениях на сайте, даже если телефон скрыт.</p>
@@ -1608,7 +1613,7 @@ async function submitPost(e){
     const newBases=[];
     for(let i=0;i<d.newFiles.length;i++){btn.textContent=`Загружаем фото ${i+1} из ${d.newFiles.length}…`;newBases.push(await uploadPhoto(d.newFiles[i].file))}
     btn.textContent="Сохраняем…";
-    const attrs={};for(const f of c.fields.filter(f=>fieldFor(f,d.sub))){const v=d.attrs[f.k];if(v)attrs[f.k]=f.t==="num"?Number(String(v).replace(",",".")):v} if(d.attrs.delivery){attrs.delivery=1;if(d.attrs.dlv)attrs.dlv=d.attrs.dlv} if(d.attrs.exchange)attrs.exchange=1; if(d.attrs.ext_seller)attrs.ext_seller=d.attrs.ext_seller;
+    const attrs={};for(const f of c.fields.filter(f=>fieldFor(f,d.sub))){const v=d.attrs[f.k];if(v)attrs[f.k]=f.t==="num"?Number(String(v).replace(",",".")):v} if(d.attrs.delivery){attrs.delivery=1;if(d.attrs.dlv)attrs.dlv=d.attrs.dlv} if(d.attrs.exchange)attrs.exchange=1; if(d.attrs.ext_seller)attrs.ext_seller=d.attrs.ext_seller; if(distOf({city:d.city,attrs:d.attrs}))attrs.district=d.attrs.district;
     const row={cat:d.cat,sub:d.sub||null,title:d.title,descr:d.descr,price_type:d.cat==="free"?"free":d.price_type,
       price:d.price_type==="fixed"&&d.cat!=="free"&&price>0?Math.round(price*100)/100:null,haggle:!!d.haggle&&d.price_type==="fixed",
       cond:!hasCond(d.cat)?"used":d.cond,region:d.region,city:d.city,phone:d.phone||null,show_phone:!!d.show_phone&&(asDraft||!!d.phone),attrs,photos:[...d.photos,...newBases]};{const fx=d.price_type==="fixed"&&d.cat!=="free";const isUsd=false;row.currency=isUsd?"USD":"BYN";row.price_usd=isUsd?Math.round(price*100)/100:null;if(isUsd){if(!USD_RATE)throw new Error("Не удалось получить курс доллара. Попробуйте позже или укажите цену в рублях.");row.price=Math.round(price*USD_RATE)}}
@@ -2207,6 +2212,7 @@ function wire(){
     if(id==="pCat"){readForm();draft.sub="";draft.attrs={};renderPost(draft.id)}
     if(id==="pSub"){readForm();renderPost(draft.id)}
     if(id==="pRegion"){readForm();draft.city="";renderPost(draft.id)}
+    if(id==="pCity"){readForm();if(draft.attrs&&!distOf(draft))delete draft.attrs.district;renderPost(draft.id)}
     if(t.name==="pt"){readForm();renderPost(draft.id)}
     if(id==="prRegion"){$("#prCity").innerHTML=cityOptions(t.value,"","Не указан")}
     if(id==="pFiles"){const room=10-draft.photos.length-draft.newFiles.length;[...t.files].slice(0,room).forEach(file=>draft.newFiles.push({file,preview:URL.createObjectURL(file)}));if(t.files.length>room)toast("Можно добавить не больше 10 фото");t.value="";renderPicBox()}
