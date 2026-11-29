@@ -1,4 +1,5 @@
-/* kufar-ad (29.11.2026, v2 30.11): доставка только Европочтой с выбором отделения, наложенный платёж, «от 4 ƃ», «Отвечает в течение…».
+/* kufar-ad v3 (29.11.2026): на телефоне вместо «крошек» панель ← … поделиться ♡, кнопка «Похожие» на фото.
+   kufar-ad (29.11.2026, v2 30.11): доставка только Европочтой с выбором отделения, наложенный платёж, «от 4 ƃ», «Отвечает в течение…».
    kufar-ad (29.11.2026): страница объявления как на Куфаре. Галерея-лента со свайпом и счётчиком «3/8», сердечко на краю фото,
    шапка «цена → название → город → дата → Без торга», блок «Купить с доставкой» с оформлением заказа через чат с продавцом.
    Отключить — удалить блок kufar-ad в config.js (галерея вернётся к прежнему виду). */
@@ -188,6 +189,39 @@
       var info=mk("div","note kp-info","Покупатель оформит заказ на сайте и оплатит товар и доставку (от "+DLV_FROM+" ƃ) при получении в отделении Европочты.");box.after(info);
       info.hidden=!d.checked;d.addEventListener("change",function(){info.hidden=!d.checked})}}
 
+
+  /* ---------- Верхняя панель объявления на телефоне (как у Авито): ← … поделиться ♡ ; «Похожие» на фото ---------- */
+  var BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>';
+  var DOTS3='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+  var SIM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h8"/></svg>';
+  function simBox(){var hs=document.querySelectorAll(".adpage h2,.adpage h3,.adside h2,main h2");for(var i=0;i<hs.length;i++){if(/Похожие объявления/.test(hs[i].textContent)){var b=hs[i].closest(".box")||hs[i].parentElement;if(b&&b.querySelector('a[href^="#ad/"]'))return b}}return null}
+  function goBack(){var ref="";try{ref=document.referrer?new URL(document.referrer).host:""}catch(e){}
+    if(history.length>1&&(window.__kadNav||ref===location.host))history.back();else location.hash=""}
+  addEventListener("hashchange",function(){window.__kadNav=1});
+  function buildTopBar(){var page=document.querySelector(".adpage");if(!page||page.dataset.kt)return;page.dataset.kt="1";
+    var cr=page.previousElementSibling;if(cr&&cr.classList.contains("crumbs"))cr.classList.add("kad-crumbs");
+    var bar=mk("div","kad-top");
+    var back=mk("button","kad-ib",BACK);back.type="button";back.setAttribute("aria-label","Назад");back.onclick=goBack;
+    var sp=mk("span","kad-sp");
+    var more=mk("button","kad-ib",DOTS3);more.type="button";more.setAttribute("aria-label","Ещё");more.setAttribute("aria-haspopup","menu");
+    var shr=mk("button","kad-ib",SHARE);shr.type="button";shr.setAttribute("aria-label","Поделиться");shr.onclick=function(){var b=document.getElementById("mShare");if(b)b.click()};
+    var fav=mk("button","kad-ib kad-fav",HEART);fav.type="button";
+    function sync(){var b=document.getElementById("mFav");var on=!!b&&b.getAttribute("aria-pressed")==="true";fav.setAttribute("aria-pressed",on?"true":"false");fav.setAttribute("aria-label",on?"Убрать из избранного":"В избранное");fav.hidden=!b}
+    fav.onclick=function(){var b=document.getElementById("mFav");if(!b)return;b.click();[300,900,2000].forEach(function(t){setTimeout(sync,t)})};
+    more.onclick=function(e){e.stopPropagation();var old=document.querySelector(".kad-menu");if(old){old.remove();return}
+      var m=mk("div","kad-menu");m.setAttribute("role","menu");
+      var items=[["Скопировать ссылку",function(){try{navigator.clipboard.writeText(location.href.split("?")[0]);more.setAttribute("aria-label","Ссылка скопирована")}catch(_){}}]];
+      if(simBox())items.push(["Похожие объявления",function(){simBox().scrollIntoView({behavior:"smooth",block:"start"})}]);
+      if(document.getElementById("mReport"))items.push(["Пожаловаться",function(){document.getElementById("mReport").click()},"danger"]);
+      items.forEach(function(it){var b=mk("button",it[2]||"",esc(it[0]));b.type="button";b.setAttribute("role","menuitem");b.onclick=function(){m.remove();it[1]()};m.appendChild(b)});
+      bar.appendChild(m);setTimeout(function(){document.addEventListener("click",function h(){m.remove();document.removeEventListener("click",h)})},0)};
+    bar.appendChild(back);bar.appendChild(sp);bar.appendChild(more);if(document.getElementById("mShare"))bar.appendChild(shr);bar.appendChild(fav);
+    page.parentNode.insertBefore(bar,page);sync();
+  }
+  function buildSimilar(){var fr=document.querySelector(".adpage .kg-frame");if(!fr||fr.dataset.ks)return;var box=simBox();if(!box)return;fr.dataset.ks="1";
+    var b=mk("button","kg-sim",SIM+"<span>Похожие</span>");b.type="button";b.setAttribute("aria-label","Похожие объявления");
+    b.onclick=function(e){e.stopPropagation();box.scrollIntoView({behavior:"smooth",block:"start"})};fr.appendChild(b);fr.classList.add("has-sim")}
+
   /* ---------- Запуск ---------- */
   var pend=false;
   function scan(){pend=false;
@@ -195,6 +229,7 @@
     [].forEach.call(document.querySelectorAll(".adpage .adside > .box:first-child:not([data-kh])"),function(b){try{buildHead(b)}catch(e){console.warn("kufar-ad head",e)}});
     try{if(document.querySelector(".adpage"))buildReply()}catch(e){console.warn("kufar-ad reply",e)}
     try{fixPostForm()}catch(e){console.warn("kufar-ad post",e)}
+    try{buildTopBar();buildSimilar()}catch(e){console.warn("kufar-ad top",e)}
   }
   new MutationObserver(function(){if(!pend){pend=true;requestAnimationFrame(scan)}}).observe(document.documentElement,{childList:true,subtree:true});
   scan();
