@@ -157,3 +157,11 @@ html body .grid .card .ph .fav.kc-fav[aria-pressed="true"]{color:#e5383b}
 html body .grid .card .ph .fav.kc-fav[aria-pressed="true"] svg path{fill:currentColor}
 html body .grid .card .ph .kc-seen{position:absolute;top:8px;left:8px;background:rgba(40,40,40,.62);color:#fff;font-size:12px;font-weight:600;line-height:1;padding:5px 8px;border-radius:8px;pointer-events:none;z-index:1}
 html body .grid .card .ph.kc-noimg .fav.kc-fav{color:#1d1d1f;filter:none}
+
+/* ---- v6: логотип Европочты в блоке доставки (файл /img/europost-logo.svg) ---- */
+.kdl-svc .kdl-logo{display:inline-flex;align-items:center;gap:7px;background:#fff;border-radius:10px;padding:8px 14px;min-height:40px}
+.kdl-svc .kdl-logo img{height:24px;width:auto;display:block}
+.kdl-svc .kdl-logo i,.kdl-svc .kdl-logo b{display:none}
+.kdl-svc .kdl-logo.nologo img{display:none}
+.kdl-svc .kdl-logo.nologo i{display:inline-block;width:10px;height:10px;border-radius:50%}
+.kdl-svc .kdl-logo.nologo b{display:inline;font-size:14px;color:#1d1d1f}
