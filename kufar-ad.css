@@ -207,3 +207,44 @@ html body .grid .card .ph.kc-noimg .fav.kc-fav{color:#1d1d1f;filter:none}
 
 /* v10: на телефоне Позвонить/Написать только в нижней панели, дубли скрыты */
 @media (max-width:860px){body.has-adbar #phoneBox,body.has-adbar #writeSeller{display:none!important}}
+/* ---- v11 (29.11.2026): корзина, блок доставки как у Куфара, компактная страница объявления на телефоне ---- */
+.kdl-cart{display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid #3a3a3c;background:transparent;color:inherit;border-radius:12px;min-height:44px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;padding:8px 14px}
+.kdl-cart svg{width:20px;height:20px;flex:none}
+.kdl-cart[aria-pressed="true"]{border-color:var(--accent,#00b4ee);color:var(--accent,#00b4ee)}
+.kdl>.kdl-svc{background:#fff;border-radius:12px;padding:10px;min-height:56px;align-items:center}
+.kdl-about{border:0;background:transparent;color:var(--accent,#00b4ee);font:inherit;font-size:16px;cursor:pointer;padding:4px 8px;align-self:center}
+.kdl-about:hover{text-decoration:underline}
+:root[data-theme="dark"] .kdl>.kdl-svc{background:#2d3546}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kdl>.kdl-svc{background:#2d3546}}
+:root[data-theme="dark"] .kdl-cart{border-color:#c9ced8}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kdl-cart{border-color:#c9ced8}}
+.kad-cart{position:relative}
+.kad-cn{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e5383b;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-sizing:border-box}
+.kad-ib.kad-cart .kad-cn{top:4px;right:2px}
+.kc-list{display:flex;flex-direction:column;gap:12px}
+.kc-grp{border:1px solid var(--line,#e3e5e8);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.kc-gh{font-weight:700;font-size:14px;color:var(--muted,#8a8f98)}
+.kc-it{display:flex;gap:10px;align-items:center}
+.kc-it img,.kc-ph{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none;background:#eef0f3}
+.kc-it a{flex:1;min-width:0;color:inherit;text-decoration:none;line-height:1.3;font-size:15px;display:flex;flex-direction:column;gap:2px}
+.kc-it a span{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.kc-it a b{font-size:16px}
+.kc-rm{border:0;background:transparent;font-size:24px;line-height:1;color:var(--muted,#8a8f98);width:40px;height:40px;cursor:pointer;flex:none}
+.kc-sum{font-size:14px;color:var(--muted,#8a8f98)}
+.kc-help{margin-top:4px}
+.kc-help summary{cursor:pointer;color:var(--accent,#00b4ee);font-weight:600;padding:6px 0}
+.kc-help ol{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45}
+@media (max-width:860px){
+  html.kad-on .adpage{gap:0!important}
+  html.kad-on .adpage .kad-box{padding-top:12px!important;gap:10px!important}
+  html.kad-on .adpage .kad-head{gap:2px!important}
+  html body .adpage .kad-head h1{margin:4px 0 2px!important}
+  html body .adpage .kad-meta{line-height:1.35!important}
+  html.kad-on .adpage .kad-chips{margin-top:6px!important}
+  body.has-adbar .kad-box>.actions:has(#writeSeller){display:none!important}
+  html.kad-on .kad-box>.actions:has(#mFav){display:none!important}
+  html.kad-on .adpage .kad-box{padding-bottom:16px!important}
+  html.kad-on .adpage .box:not(.kad-box){border:0!important;border-radius:0!important;box-shadow:none!important;margin:0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)))!important;padding:16px max(16px, env(safe-area-inset-left, 0px))!important;border-top:8px solid rgba(127,127,127,.12)!important;background:transparent!important}
+  html.kad-on .adpage .box h2.sub2{margin:0 0 4px}
+  html.kad-on .adpage .kd-more{padding-top:2px!important}
+}
