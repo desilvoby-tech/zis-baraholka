@@ -248,3 +248,15 @@ html body .grid .card .ph.kc-noimg .fav.kc-fav{color:#1d1d1f;filter:none}
   html.kad-on .adpage .box h2.sub2{margin:0 0 4px}
   html.kad-on .adpage .kd-more{padding-top:2px!important}
 }
+/* ---- v12 (29.11.2026): «Похожие» как счётчик фото, поиск сверху только на главной (телефон), меню как у Куфара, полная категория в подсказках ---- */
+@media (max-width:860px){
+  .kg-sim{left:14px!important;bottom:14px!important;font-size:15px!important;font-weight:700!important;line-height:1!important;border-radius:10px!important;padding:9px 12px!important;gap:6px!important}
+  .kg-sim svg{width:15px!important;height:15px!important}
+  html.kad-nosrch header:has(#searchForm){display:none!important}
+  .kad-fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom, 0px));z-index:24;display:inline-flex;align-items:center;gap:10px;background:var(--brand,#00b4ee);color:#fff;text-decoration:none;font-weight:700;font-size:17px;border-radius:12px;padding:12px 20px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  .kad-fab span{font-size:24px;line-height:1;font-weight:400}
+  .page.cab{padding-bottom:72px}
+}
+.kad-fab{display:none}
+@media (max-width:860px){.kad-fab{display:inline-flex}}
+.sg .sg-c{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:12px!important;line-height:1.25!important;text-align:right;max-width:40%!important;flex:none}
