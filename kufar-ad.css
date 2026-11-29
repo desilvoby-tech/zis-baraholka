@@ -182,3 +182,20 @@ html body .grid .card .ph.kc-noimg .fav.kc-fav{color:#1d1d1f;filter:none}
 /* ---- v7: «Развернуть описание» ---- */
 .kd-desc{max-height:7.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 .kd-more{border:0;background:transparent;padding:6px 0 0;font:inherit;font-size:16px;color:var(--accent,#00b4ee);cursor:pointer}
+
+/* ---- v8: кнопка «Написать» у самого низа экрана, как у Куфара ---- */
+@media (max-width:860px){
+  html.kad-on .adbar{padding:8px 16px calc(8px + env(safe-area-inset-bottom, 0px))!important;box-shadow:0 -1px 0 rgba(0,0,0,.06)}
+  html.kad-on .adbar .btn{min-height:44px;height:44px;font-size:17px;border-radius:12px}
+  /* размеры текста под фото как у Куфара */
+  html body .adpage .kad-head .price{font-size:30px!important;line-height:1.15}
+  html body .adpage .kad-head h1{font-size:19px!important;line-height:1.3;font-weight:700;margin:6px 0 2px}
+  html body .adpage .kad-meta{font-size:16px;line-height:1.45}
+  html body .adpage .kad-chip,html body .adpage .kad-chips .tag{font-size:15px}
+}
+/* ---- v8: все кнопки на телефоне размера как у Куфара (высота 44px, текст 16–17px) ---- */
+@media (max-width:860px){
+  html body .btn{min-height:44px;height:auto;padding-top:10px;padding-bottom:10px;font-size:16px;border-radius:12px}
+  html body .kdl-buy{min-height:44px;font-size:17px;padding:10px 16px}
+  html body .kdl-card .btn{height:44px;font-size:16px}
+}
