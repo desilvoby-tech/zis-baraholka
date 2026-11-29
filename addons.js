@@ -55,6 +55,7 @@
     box.appendChild(img);box.appendChild(x);if(n>1){box.appendChild(p);box.appendChild(q);box.appendChild(num)}
     document.body.appendChild(box);document.addEventListener("keydown",key,true);addEventListener("hashchange",close);show(i);
   }
+  window.abLightbox=lightbox; /* используется kufar-ad.js */
   /* ---- Карточки в стиле «Авито»: название, под ним цена; сердечко справа от названия, «три точки» справа от цены ---- */
   var DOTS='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
   var menu=null;
