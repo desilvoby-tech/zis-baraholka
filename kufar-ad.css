@@ -1,0 +1,90 @@
+/* kufar-ad (29.11.2026): страница объявления как на Куфаре — галерея-лента со свайпом, счётчик «3/8», сердечко на краю фото,
+   цена → название → город → дата → «Без торга», блок «Купить с доставкой». Заменяет kufar-gallery.css. Отключить — удалить блок kufar-ad в config.js */
+
+/* ---- Галерея ---- */
+.adpage .gal.kg{position:relative;background:transparent;border-radius:0;overflow:visible;align-self:stretch;display:block}
+.kg-top{position:relative}
+.kg-frame{position:relative;aspect-ratio:4/3;max-height:72vh;width:100%;background:#eef0f3;border-radius:16px;overflow:hidden}
+.kg-track{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.kg-track::-webkit-scrollbar{display:none}
+.kg-sl{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;overflow:hidden;cursor:zoom-in}
+.kg-sl img{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+.kg-sl .kg-im{object-fit:cover}
+.kg-sl.fit .kg-im{object-fit:contain}
+.kg-sl .kg-bg{display:none;object-fit:cover;filter:blur(22px) brightness(.92);transform:scale(1.15)}
+.kg-sl.fit .kg-bg{display:block}
+.kg-cnt{position:absolute;left:14px;bottom:14px;background:rgba(40,40,40,.72);color:#fff;font-size:15px;font-weight:700;line-height:1;border-radius:10px;padding:9px 12px;pointer-events:none;font-variant-numeric:tabular-nums}
+.kg-nav{position:absolute;top:calc(50% - 22px);width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:#13213b;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:2}
+.kg-nav svg{width:22px;height:22px}
+.kg-prev{left:12px}.kg-next{right:12px}
+.kg-share{position:absolute;top:12px;right:12px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:#13213b;display:none;place-items:center;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.2);z-index:2}
+.kg-share svg{width:20px;height:20px}
+.kg-fav{position:absolute;right:16px;bottom:-26px;width:60px;height:60px;border:0;border-radius:50%;background:#fff;color:#1d1d1f;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.16);z-index:4}
+.kg-fav svg{width:30px;height:30px}
+.kg-fav[aria-pressed="true"]{color:#e5383b}
+.kg-fav[aria-pressed="true"] svg path{fill:currentColor}
+.kg-thumbs{display:flex;gap:8px;padding:12px 0 0;overflow-x:auto;scrollbar-width:thin}
+.kg-thumbs button{flex:none;width:84px;height:64px;border:3px solid transparent;border-radius:10px;padding:0;overflow:hidden;background:#eef0f3;cursor:pointer;opacity:.7}
+.kg-thumbs button[aria-current="true"]{border-color:var(--accent);opacity:1}
+.kg-thumbs img{width:100%;height:100%;object-fit:cover}
+.kg-ph{height:100%;display:grid;place-items:center}
+
+/* ---- Шапка объявления: цена, название, город, дата, «Без торга» ---- */
+.kad-head{display:flex;flex-direction:column;gap:6px}
+.kad-head .price{font-size:34px;font-weight:800;line-height:1.1;letter-spacing:-.01em}
+.kad-head h1{font-size:24px;line-height:1.25;font-weight:700;margin:4px 0 2px;overflow-wrap:anywhere}
+.kad-meta{color:var(--muted);font-size:17px;line-height:1.45}
+.kad-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.kad-chips .tag,.kad-chip{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;border-radius:10px;padding:8px 12px;background:#f0f1f3;color:var(--ink)}
+.kad-chip svg{width:20px;height:20px;flex:none}
+.kad-chips .tag.sold{background:#fde8e7;color:var(--danger)}
+
+/* ---- Блок «Купить с доставкой» ---- */
+.kdl{background:#f2f3f5;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.kdl-buy{border:0;border-radius:12px;background:#3a3a3c;color:#fff;font:inherit;font-size:18px;font-weight:700;min-height:52px;padding:10px 16px;cursor:pointer}
+.kdl-buy:hover{background:#2a2a2c}
+.kdl-pay{text-align:center;color:var(--muted);font-size:15px}
+.kdl-svc{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.kdl-svc span{display:inline-flex;align-items:center;gap:7px;background:#fff;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700;color:#1d1d1f}
+.kdl-svc i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.kdl-own{font-size:13px;color:var(--muted);text-align:center}
+
+/* ---- Окно оформления доставки ---- */
+.kdl-sheet{position:fixed;inset:0;z-index:210;background:rgba(10,14,24,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+.kdl-card{background:var(--surface);color:var(--ink);border-radius:18px;width:100%;max-width:460px;max-height:calc(100vh - 32px);overflow:auto;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.kdl-card h2{font-size:20px;margin:0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.kdl-card h2 button{border:0;background:transparent;font-size:28px;line-height:1;cursor:pointer;color:var(--muted);width:40px;height:40px}
+.kdl-card .seg{display:flex;flex-wrap:wrap;gap:8px}
+.kdl-card .seg label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:600;cursor:pointer}
+.kdl-card .seg label:has(input:checked){border-color:var(--accent);background:rgba(0,180,238,.08)}
+.kdl-card .flabel{font-weight:700;font-size:14px}
+.kdl-card .btn{justify-content:center;height:50px;font-size:16px}
+
+/* ---- Форма подачи: параметры доставки ---- */
+.dlv-opts{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px 26px;padding:10px 12px;border-left:3px solid var(--line)}
+.dlv-opts[hidden]{display:none}
+.dlv-row{display:flex;flex-wrap:wrap;gap:6px 16px}
+.dlv-opts .inp{max-width:200px}
+
+/* ---- Телефон: фото на всю ширину, как в приложении Куфара ---- */
+@media (max-width:860px){
+  /* порядок блоков (фото → цена/название → продавец) задаёт qa-fix.css */
+  .adpage .gal.kg{align-self:stretch;margin-left:calc(-1 * max(16px, env(safe-area-inset-left, 0px)));margin-right:calc(-1 * max(16px, env(safe-area-inset-right, 0px)))}
+  .kg-frame{border-radius:0;max-height:none}
+  .kg-nav,.kg-thumbs{display:none}
+  .kg-share{display:grid}
+  .adside>.box.kad-box{border:0;background:transparent;padding:22px 0 0;box-shadow:none}
+  .kad-head .price{font-size:36px}
+  .kad-head h1{font-size:23px}
+}
+@media (max-width:860px) and (hover:hover){.kg-nav{display:grid}}
+
+/* ---- Тёмная тема ---- */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kg-frame,:root:not([data-theme="light"]) .kg-thumbs button{background:#1e2533}
+  :root:not([data-theme="light"]) .kad-chips .tag,:root:not([data-theme="light"]) .kad-chip,:root:not([data-theme="light"]) .kdl{background:#232a38}
+  :root:not([data-theme="light"]) .kdl-svc span{background:#2d3546;color:#eef1f6}
+  :root:not([data-theme="light"]) .kg-fav{background:#2d3546;color:#eef1f6}}
+:root[data-theme="dark"] .kg-frame,:root[data-theme="dark"] .kg-thumbs button{background:#1e2533}
+:root[data-theme="dark"] .kad-chips .tag,:root[data-theme="dark"] .kad-chip,:root[data-theme="dark"] .kdl{background:#232a38}
+:root[data-theme="dark"] .kdl-svc span{background:#2d3546;color:#eef1f6}
+:root[data-theme="dark"] .kg-fav{background:#2d3546;color:#eef1f6}
