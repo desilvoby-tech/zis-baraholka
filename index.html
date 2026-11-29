@@ -1564,7 +1564,7 @@ async function renderPost(editId){
       <div class="field"><span class="flabel">${d.cat==="jobs"?"Зарплата":"Цена"}</span>
         <div class="seg" role="radiogroup">${[["fixed",d.cat==="jobs"?"Указать":"Указать цену"],["deal","Договорная"],["free","Бесплатно"]].filter(x=>d.cat!=="jobs"||x[0]!=="free").map(([v,l])=>`<label><input type="radio" name="pt" value="${v}" ${d.price_type===v?"checked":""}>${l}</label>`).join("")}</div>
         <div class="row2" ${d.price_type==="fixed"?"":"hidden"}><div style="display:flex;gap:6px"><input class="inp" id="pPrice" inputmode="decimal" placeholder="Сумма" value="${esc(d.price)}" aria-label="Цена"><span class="inp" id="pCur" aria-label="Валюта" style="width:auto;display:inline-flex;align-items:center">р.</span></div><label class="chk"><input type="checkbox" id="pHaggle" ${d.haggle?"checked":""}> Возможен торг</label></div></div>
-      <div class="field"><span class="flabel">Дополнительно</span><label class="chk"><input type="checkbox" id="pDelivery" ${d.attrs&&d.attrs.delivery?"checked":""}> Доставка по Беларуси (почта, Европочта, курьер)</label><label class="chk"><input type="checkbox" id="pExchange" ${d.attrs&&d.attrs.exchange?"checked":""}> Возможен обмен</label></div>
+      <div class="field"><span class="flabel">Дополнительно</span><label class="chk"><input type="checkbox" id="pDelivery" ${d.attrs&&d.attrs.delivery?"checked":""}> Доставка по Беларуси (почта, Европочта, курьер)</label>${(()=>{const dl=(d.attrs&&d.attrs.dlv)||{},sv=dl.s||["europost","belpost"],py=dl.pay||["cod"];return `<div class="dlv-opts" id="pDlv" ${d.attrs&&d.attrs.delivery?"":"hidden"}><div class="note">Чем отправите:</div><div class="dlv-row">${[["europost","Европочта"],["belpost","Белпочта"],["courier","Курьер"]].map(([k,l])=>`<label class="chk"><input type="checkbox" data-dlvs="${k}" ${sv.includes(k)?"checked":""}> ${l}</label>`).join("")}</div><div class="note">Оплата:</div><div class="dlv-row">${[["cod","При получении на почте"],["prepay","Предоплата на карту"]].map(([k,l])=>`<label class="chk"><input type="checkbox" data-dlvpay="${k}" ${py.includes(k)?"checked":""}> ${l}</label>`).join("")}</div><label class="note" for="pDlvP">Стоимость доставки от, ƃ (необязательно)</label><input class="inp" id="pDlvP" inputmode="decimal" maxlength="8" placeholder="Например: 4,50" value="${esc(dl.p!=null?String(dl.p).replace(".",","):"")}"></div>`})()}<label class="chk"><input type="checkbox" id="pExchange" ${d.attrs&&d.attrs.exchange?"checked":""}> Возможен обмен</label></div>
       ${!hasCond(d.cat)?"":`<div class="field"><span class="flabel">Состояние</span><div class="seg">${[["used","Б/у"],["new","Новое"]].map(([v,l])=>`<label><input type="radio" name="cond" value="${v}" ${d.cond===v?"checked":""}>${l}</label>`).join("")}</div></div>`}
     </div>
     <div class="panel">
@@ -1590,7 +1590,7 @@ function readForm(){
   const d=draft, v=id=>($("#"+id)||{}).value||"";
   d.cat=v("pCat");d.sub=v("pSub");d.title=v("pTitle").trim();d.descr=v("pDesc").trim();d.price=v("pPrice").trim();
   d.currency=v("pCur")||d.currency||"BYN";d.region=v("pRegion");d.city=v("pCity");d.phone=v("pPhone").trim();
-  const sp=$("#pShowPhone");if(sp)d.show_phone=sp.checked; const hg=$("#pHaggle");if(hg)d.haggle=hg.checked; d.attrs=d.attrs||{}; const dv=$("#pDelivery");if(dv)d.attrs.delivery=dv.checked?1:0; const ex=$("#pExchange");if(ex)d.attrs.exchange=ex.checked?1:0;
+  const sp=$("#pShowPhone");if(sp)d.show_phone=sp.checked; const hg=$("#pHaggle");if(hg)d.haggle=hg.checked; d.attrs=d.attrs||{}; const dv=$("#pDelivery");if(dv){d.attrs.delivery=dv.checked?1:0;const pr=Number(v("pDlvP").replace(",",".").replace(/\s/g,""));d.attrs.dlv={s:[...document.querySelectorAll("[data-dlvs]:checked")].map(x=>x.dataset.dlvs),pay:[...document.querySelectorAll("[data-dlvpay]:checked")].map(x=>x.dataset.dlvpay),p:pr>0?Math.round(pr*100)/100:null}} const ex=$("#pExchange");if(ex)d.attrs.exchange=ex.checked?1:0;
   d.price_type=(document.querySelector('input[name="pt"]:checked')||{}).value||"fixed";
   d.cond=(document.querySelector('input[name="cond"]:checked')||{}).value||d.cond||"used";
   document.querySelectorAll("[data-attr]").forEach(el=>{d.attrs[el.dataset.attr]=el.value.trim()});
@@ -1608,7 +1608,7 @@ async function submitPost(e){
     const newBases=[];
     for(let i=0;i<d.newFiles.length;i++){btn.textContent=`Загружаем фото ${i+1} из ${d.newFiles.length}…`;newBases.push(await uploadPhoto(d.newFiles[i].file))}
     btn.textContent="Сохраняем…";
-    const attrs={};for(const f of c.fields.filter(f=>fieldFor(f,d.sub))){const v=d.attrs[f.k];if(v)attrs[f.k]=f.t==="num"?Number(String(v).replace(",",".")):v} if(d.attrs.delivery)attrs.delivery=1; if(d.attrs.exchange)attrs.exchange=1;
+    const attrs={};for(const f of c.fields.filter(f=>fieldFor(f,d.sub))){const v=d.attrs[f.k];if(v)attrs[f.k]=f.t==="num"?Number(String(v).replace(",",".")):v} if(d.attrs.delivery){attrs.delivery=1;if(d.attrs.dlv)attrs.dlv=d.attrs.dlv} if(d.attrs.exchange)attrs.exchange=1; if(d.attrs.ext_seller)attrs.ext_seller=d.attrs.ext_seller;
     const row={cat:d.cat,sub:d.sub||null,title:d.title,descr:d.descr,price_type:d.cat==="free"?"free":d.price_type,
       price:d.price_type==="fixed"&&d.cat!=="free"&&price>0?Math.round(price*100)/100:null,haggle:!!d.haggle&&d.price_type==="fixed",
       cond:!hasCond(d.cat)?"used":d.cond,region:d.region,city:d.city,phone:d.phone||null,show_phone:!!d.show_phone&&(asDraft||!!d.phone),attrs,photos:[...d.photos,...newBases]};{const fx=d.price_type==="fixed"&&d.cat!=="free";const isUsd=false;row.currency=isUsd?"USD":"BYN";row.price_usd=isUsd?Math.round(price*100)/100:null;if(isUsd){if(!USD_RATE)throw new Error("Не удалось получить курс доллара. Попробуйте позже или укажите цену в рублях.");row.price=Math.round(price*USD_RATE)}}
@@ -2198,6 +2198,7 @@ function wire(){
     if(id==="fPhoto"){S.photo=t.checked;renderHome()}
     if(id==="fDelivery"||id==="fExchange"){const k=id==="fDelivery"?"delivery":"exchange";S.eq=S.eq||{};if(t.checked)S.eq[k]="1";else delete S.eq[k];renderHome()}
     if(id==="fSort"){S.sort=t.value;renderHome()}
+    if(id==="pDelivery"){const b=$("#pDlv");if(b)b.hidden=!t.checked}
     if(id==="fSub"){S.sub=t.value;pruneAttrFilters();renderHome()}
     if(id==="fMin"||id==="fMax"){S[id==="fMin"?"min":"max"]=t.value.replace(/[^\d.]/g,"");renderHome()}
     if(t.dataset.eq){S.eq[t.dataset.eq]=t.value;renderHome()}
