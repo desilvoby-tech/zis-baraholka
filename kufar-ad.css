@@ -122,3 +122,26 @@
   html body main.wrap .grid .card .ph{border-radius:0!important}
   html body main.wrap .grid .card .cbody{padding:8px 10px 10px!important}
 }
+
+/* ---- v3: панель объявления на телефоне как у Авито ---- */
+.kad-top{display:none}
+@media (max-width:860px){
+  .kad-crumbs{display:none!important}
+  .kad-top{display:flex;align-items:center;gap:4px;position:sticky;top:0;z-index:30;background:var(--surface,#fff);margin:0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));padding:6px 8px;min-height:52px}
+  .kad-sp{flex:1}
+  .kad-ib{width:44px;height:44px;border:0;background:transparent;color:var(--ink,#1d1d1f);display:grid;place-items:center;border-radius:50%;cursor:pointer;padding:0}
+  .kad-ib:active{background:rgba(0,0,0,.06)}
+  .kad-ib svg{width:26px;height:26px}
+  .kad-fav[aria-pressed="true"]{color:#e5383b}
+  .kad-fav[aria-pressed="true"] svg path{fill:currentColor}
+  .kad-menu{position:absolute;right:56px;top:48px;background:var(--surface,#fff);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.2);padding:6px;display:flex;flex-direction:column;min-width:220px;z-index:40}
+  .kad-menu button{border:0;background:transparent;text-align:left;font:inherit;font-size:16px;padding:12px 14px;border-radius:10px;color:var(--ink,#1d1d1f);cursor:pointer}
+  .kad-menu button:active{background:rgba(0,0,0,.06)}
+  .kad-menu button.danger{color:var(--danger,#d93025)}
+  .adpage .kg-fav,.adpage .kg-share{display:none!important}
+  .kg-sim{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:8px;border:0;border-radius:12px;background:rgba(40,40,40,.72);color:#fff;font:inherit;font-size:16px;font-weight:600;padding:9px 14px;cursor:pointer;z-index:2}
+  .kg-sim svg{width:20px;height:20px}
+  .kg-frame.has-sim .kg-cnt{left:50%;transform:translateX(-50%)}
+}
+:root[data-theme="dark"] .kad-menu{background:#232a38}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kad-menu{background:#232a38}}
