@@ -204,3 +204,6 @@ html body .grid .card .ph.kc-noimg .fav.kc-fav{color:#1d1d1f;filter:none}
   html.kad-on header:has(#searchForm){display:none!important}
   html.kad-on main.wrap{padding-top:0!important}
 }
+
+/* v10: на телефоне Позвонить/Написать только в нижней панели, дубли скрыты */
+@media (max-width:860px){body.has-adbar #phoneBox,body.has-adbar #writeSeller{display:none!important}}
