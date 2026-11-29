@@ -1,4 +1,5 @@
-/* kufar-ad (29.11.2026): страница объявления как на Куфаре. Галерея-лента со свайпом и счётчиком «3/8», сердечко на краю фото,
+/* kufar-ad (29.11.2026, v2 30.11): доставка только Европочтой с выбором отделения, наложенный платёж, «от 4 ƃ», «Отвечает в течение…».
+   kufar-ad (29.11.2026): страница объявления как на Куфаре. Галерея-лента со свайпом и счётчиком «3/8», сердечко на краю фото,
    шапка «цена → название → город → дата → Без торга», блок «Купить с доставкой» с оформлением заказа через чат с продавцом.
    Отключить — удалить блок kufar-ad в config.js (галерея вернётся к прежнему виду). */
 (function(){
@@ -92,63 +93,108 @@
     buildDelivery(head,a,dTag);
   }
 
-  /* ---------- Доставка ---------- */
+  /* ---------- Доставка: пока только Европочта, оплата наложенным платежом ---------- */
+  var DLV_FROM=4; /* «доставка от 4 ƃ», как на Куфаре */
+  var OPS=null,OPS_P=null;
+  function loadOps(){if(OPS)return Promise.resolve(OPS);if(!OPS_P)OPS_P=fetch("/europost-ops.json?v=1").then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){OPS=(j&&j.ops)||[];return OPS}).catch(function(){OPS_P=null;return []});return OPS_P}
+  function opsLabel(o){return "№"+o[0]+" — "+o[1]}
+  function norm(s){return String(s||"").toLowerCase().replace(/ё/g,"е").replace(/[.,№«»()"]/g," ").replace(/\s+/g," ").trim()}
+  function findOps(q){q=norm(q);if(!q||!OPS)return [];var w=q.split(" ");var out=[];
+    for(var i=0;i<OPS.length&&out.length<30;i++){var o=OPS[i],t=norm("№"+o[0]+" "+o[0]+" "+o[1]);if(w.every(function(x){return t.indexOf(x)>=0}))out.push(o)}
+    return out}
   function buildDelivery(head,a,dTag){
     var at=a.attrs||{};
     if(!(at.delivery||dTag)) return;
     if(a.status==="sold") return;
-    var dl=at.dlv||{}, svc=(dl.s&&dl.s.length?dl.s:["europost","belpost","courier"]).filter(function(k){return SVC[k]});
-    var pay=(dl.pay&&dl.pay.length?dl.pay:["cod","prepay"]).filter(function(k){return PAY[k]});
+    var p=DLV_FROM; /* пока везде «от 4 ƃ» */
     var mine=!document.getElementById("writeSeller")&&!!document.getElementById("mDel");
     var w=mk("div","kdl");
-    var label="Купить с доставкой"+(dl.p>0?" от "+money(dl.p)+" ƃ":"");
-    if(!mine){var b=mk("button","kdl-buy",esc(label));b.type="button";b.onclick=function(){order(a,svc,pay,dl)};w.appendChild(b)}
+    var label="Купить с доставкой от "+money(p)+" ƃ";
+    if(!mine){var b=mk("button","kdl-buy",esc(label));b.type="button";b.onclick=function(){order(a,p)};w.appendChild(b)}
     else w.appendChild(mk("div","kdl-own","Так покупатели видят доставку: «"+esc(label)+"»"));
-    w.appendChild(mk("div","kdl-pay","Оплата "+pay.map(function(k){return PAY[k]}).join(" или ")));
-    w.appendChild(mk("div","kdl-svc",svc.map(function(k){return '<span><i style="background:'+SVC[k][1]+'"></i>'+SVC[k][0]+"</span>"}).join("")));
+    w.appendChild(mk("div","kdl-pay","Оплата при получении на почте (наложенный платёж)"));
+    w.appendChild(mk("div","kdl-svc",'<span><i style="background:'+SVC.europost[1]+'"></i>'+SVC.europost[0]+"</span>"));
     head.after(w);
   }
-  function order(a,svc,pay,dl){
-    var ws=document.getElementById("writeSeller");
+  function order(a,p){
+    var ws=document.getElementById("writeSeller")||document.getElementById("barWrite");
     if(!logged()){if(ws)ws.click();return}
-    var p=profile()||{};
-    var sh=mk("div","kdl-sheet"),c=mk("form","kdl-card");
+    var pr=profile()||{}, nm=String(pr.name||"").trim().split(/\s+/);
+    var sh=mk("div","kdl-sheet"),c=mk("form","kdl-card");c.noValidate=true;c.autocomplete="on";
+    var f=function(id,lab,attrs,val){return '<label class="flabel" for="'+id+'">'+lab+' <span class="kdl-req">*</span></label><input class="inp" id="'+id+'" '+attrs+' value="'+esc(val||"")+'">'};
     c.innerHTML='<h2>Купить с доставкой<button type="button" class="kdl-x" aria-label="Закрыть">×</button></h2>'+
-      '<div class="note">«'+esc(a.title||"")+'»'+(dl.p>0?" · доставка от "+money(dl.p)+" ƃ":"")+'</div>'+
-      '<span class="flabel">Способ доставки</span><div class="seg">'+svc.map(function(k,i){return '<label><input type="radio" name="kds" value="'+k+'"'+(i?"":" checked")+'> '+SVC[k][0]+'</label>'}).join("")+'</div>'+
-      '<span class="flabel">Оплата</span><div class="seg">'+pay.map(function(k,i){return '<label><input type="radio" name="kdp" value="'+k+'"'+(i?"":" checked")+'> '+PAY[k].charAt(0).toUpperCase()+PAY[k].slice(1)+'</label>'}).join("")+'</div>'+
-      '<label class="flabel" for="kdName">Получатель (ФИО)</label><input class="inp" id="kdName" maxlength="80" autocomplete="name" value="'+esc(p.name||"")+'">'+
-      '<label class="flabel" for="kdPhone">Телефон</label><input class="inp" id="kdPhone" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="+375 29 123-45-67" value="'+esc(p.phone||"")+'">'+
-      '<label class="flabel" for="kdAddr">Город и отделение (или адрес для курьера)</label><input class="inp" id="kdAddr" maxlength="160" placeholder="Например: Гомель, отделение №12">'+
+      '<div class="note">«'+esc(a.title||"")+'»</div>'+
+      '<div class="kdl-fixed"><span><i style="background:'+SVC.europost[1]+'"></i>Европочта, до отделения</span><span>Оплата при получении (наложенный платёж)</span><span>Доставка от '+money(p)+' ƃ, точную стоимость считает Европочта</span></div>'+
+      '<span class="flabel">Получатель</span>'+
+      f("kdLast","Фамилия",'maxlength="40" autocomplete="family-name"',nm.length>1?nm[nm.length-1]:"")+
+      f("kdFirst","Имя",'maxlength="40" autocomplete="given-name"',nm[0]||"")+
+      f("kdMid","Отчество",'maxlength="40" autocomplete="additional-name"',nm.length>2?nm[1]:"")+
+      f("kdPhone","Мобильный телефон",'maxlength="20" inputmode="tel" autocomplete="tel" placeholder="+375 29 123-45-67"',pr.phone||"")+
+      '<label class="flabel" for="kdOps">Отделение Европочты <span class="kdl-req">*</span></label>'+
+      '<div class="kdl-ac"><input class="inp" id="kdOps" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="kdOpsL" placeholder="Город, улица или номер отделения"><ul class="kdl-acl" id="kdOpsL" role="listbox" hidden></ul></div>'+
+      '<div class="note" id="kdOpsNote">Начните вводить город или улицу — покажем действующие отделения.</div>'+
       '<div class="err" id="kdErr" hidden></div>'+
       '<button class="btn" type="submit">Отправить заказ продавцу</button>'+
-      '<p class="note">Откроется чат с продавцом с готовым сообщением — проверьте и отправьте. Стоимость доставки и сроки уточните у продавца. Деньги вперёд переводите только если доверяете продавцу.</p>';
+      '<p class="note">Откроется чат с продавцом с готовым сообщением — проверьте и отправьте. Продавец отправит посылку Европочтой, вы оплатите товар и доставку при получении в отделении.</p>';
     sh.appendChild(c);document.body.appendChild(sh);
     var prevOv=document.body.style.overflow;document.body.style.overflow="hidden";
     function close(){sh.remove();document.body.style.overflow=prevOv;document.removeEventListener("keydown",key,true);removeEventListener("hashchange",close)}
-    function key(e){if(e.key==="Escape"){close();e.stopPropagation()}}
+    function key(e){if(e.key==="Escape"&&!acOpen()){close();e.stopPropagation()}}
     document.addEventListener("keydown",key,true);addEventListener("hashchange",close);
     sh.onclick=function(e){if(e.target===sh||(e.target.closest&&e.target.closest(".kdl-x")))close()};
+    /* --- выбор отделения --- */
+    var inp=c.querySelector("#kdOps"),ul=c.querySelector("#kdOpsL"),note=c.querySelector("#kdOpsNote"),picked=null,act=-1,list=[];
+    function acOpen(){return !ul.hidden}
+    function hide(){ul.hidden=true;inp.setAttribute("aria-expanded","false");act=-1}
+    function render(){ul.innerHTML="";list.forEach(function(o,i){var li=mk("li",i===act?"on":"");li.id="kdo"+i;li.setAttribute("role","option");li.innerHTML="<b>№"+esc(o[0])+"</b> "+esc(o[1]);li.onmousedown=function(e){e.preventDefault();pick(o)};ul.appendChild(li)});
+      ul.hidden=!list.length;inp.setAttribute("aria-expanded",list.length?"true":"false");if(act>=0)inp.setAttribute("aria-activedescendant","kdo"+act);else inp.removeAttribute("aria-activedescendant")}
+    function pick(o){picked=o;inp.value=opsLabel(o);hide();note.textContent="Выбрано отделение №"+o[0]+"."}
+    function search(){picked=null;var q=inp.value;if(norm(q).length<2){list=[];render();return}
+      loadOps().then(function(){list=findOps(q);act=-1;render();note.textContent=OPS&&OPS.length?(list.length?"":"Ничего не нашлось — попробуйте город или улицу."):"Не удалось загрузить список отделений, попробуйте позже."})}
+    inp.addEventListener("input",search);inp.addEventListener("focus",function(){loadOps();if(!picked&&list.length)render()});inp.addEventListener("blur",function(){setTimeout(hide,150)});
+    inp.addEventListener("keydown",function(e){if(!acOpen()){if(e.key==="ArrowDown"&&list.length){act=0;render();e.preventDefault()}return}if(e.key==="ArrowDown"){act=Math.min(list.length-1,act+1);render();e.preventDefault()}else if(e.key==="ArrowUp"){act=Math.max(0,act-1);render();e.preventDefault()}else if(e.key==="Enter"&&act>=0){pick(list[act]);e.preventDefault()}else if(e.key==="Escape"){hide();e.stopPropagation()}});
     c.onsubmit=function(e){
       e.preventDefault();
       var v=function(id){return (c.querySelector("#"+id).value||"").trim()};
-      var s=(c.querySelector('input[name="kds"]:checked')||{}).value,py=(c.querySelector('input[name="kdp"]:checked')||{}).value;
-      var bad=v("kdName").length<3?"Укажите ФИО получателя.":v("kdPhone").replace(/\D/g,"").length<7?"Укажите телефон.":v("kdAddr").length<3?"Укажите город и отделение или адрес.":"";
+      var nameRe=/^[A-Za-zА-Яа-яЁёІіЎў'’ -]{2,40}$/, ph=v("kdPhone").replace(/\D/g,"");
+      if(ph.length===9)ph="375"+ph; if(ph.length===11&&ph.indexOf("80")===0)ph="375"+ph.slice(2);
+      var bad=!nameRe.test(v("kdLast"))?"Укажите фамилию получателя.":!nameRe.test(v("kdFirst"))?"Укажите имя получателя.":!nameRe.test(v("kdMid"))?"Укажите отчество получателя.":
+        !/^375(25|29|33|44)\d{7}$/.test(ph)?"Укажите мобильный номер в формате +375 29 123-45-67.":!picked?"Выберите отделение Европочты из списка.":"";
       var er=c.querySelector("#kdErr");if(bad){er.textContent=bad;er.hidden=false;return}
+      var tel="+"+ph.slice(0,3)+" "+ph.slice(3,5)+" "+ph.slice(5,8)+"-"+ph.slice(8,10)+"-"+ph.slice(10);
       var msg="Здравствуйте! Хочу купить «"+(a.title||"")+"» с доставкой.\n"+
-        "Доставка: "+(SVC[s]?SVC[s][0]:"")+"\n"+"Оплата: "+(PAY[py]||"")+"\n"+
-        "Получатель: "+v("kdName")+"\n"+"Телефон: "+v("kdPhone")+"\n"+"Куда: "+v("kdAddr");
+        "Доставка: Европочта, до отделения\n"+"Оплата: при получении (наложенный платёж)\n"+
+        "Получатель: "+v("kdLast")+" "+v("kdFirst")+" "+v("kdMid")+"\n"+"Телефон: "+tel+"\n"+"Отделение: "+opsLabel(picked);
       try{sessionStorage.setItem("chatDraft",msg)}catch(_){}
       close(); if(ws)ws.click();
     };
-    setTimeout(function(){var f=c.querySelector(p.name?"#kdAddr":"#kdName");if(f)f.focus()},50);
+    setTimeout(function(){var x=c.querySelector(v0("kdLast")?"#kdOps":"#kdLast");if(x)x.focus()},50);
+    function v0(id){return (c.querySelector("#"+id).value||"").trim()}
   }
+
+  /* ---------- «Отвечает в течение …» (если время ответа перенесено с площадки продавца) ---------- */
+  function replyText(){var a=ad()||{},x=(a.attrs&&a.attrs.ext_seller)||{};var t=x.reply_time||x.response_time||x.answers_within||"";
+    t=String(t).trim();if(!t)return "";return /^отвечает/i.test(t)?t:"Отвечает "+t}
+  function buildReply(){var t=replyText();if(!t)return;
+    ["writeSeller","barWrite"].forEach(function(id){var b=document.getElementById(id);if(!b||b.dataset.kr)return;b.dataset.kr="1";
+      var n=mk("div","kad-reply",esc(t));if(id==="barWrite"){var bar=b.closest(".adbar");if(bar){bar.classList.add("has-reply");bar.appendChild(n)}}else b.after(n)})}
+
+  /* ---------- Форма подачи: пока только Европочта и наложенный платёж ---------- */
+  function fixPostForm(){var d=document.getElementById("pDelivery");if(!d||d.dataset.kp)return;d.dataset.kp="1";
+    var lab=d.closest("label");if(lab){[].slice.call(lab.childNodes).forEach(function(n){if(n.nodeType===3&&/Доставка/.test(n.textContent))n.textContent=" Доставка Европочтой (оплата при получении)"})}
+    var box=document.getElementById("pDlv");if(box){box.classList.add("kp-hide");
+      [].forEach.call(box.querySelectorAll("[data-dlvs]"),function(x){x.checked=x.dataset.dlvs==="europost"});
+      [].forEach.call(box.querySelectorAll("[data-dlvpay]"),function(x){x.checked=x.dataset.dlvpay==="cod"});
+      var info=mk("div","note kp-info","Покупатель оформит заказ на сайте и оплатит товар и доставку (от "+DLV_FROM+" ƃ) при получении в отделении Европочты.");box.after(info);
+      info.hidden=!d.checked;d.addEventListener("change",function(){info.hidden=!d.checked})}}
 
   /* ---------- Запуск ---------- */
   var pend=false;
   function scan(){pend=false;
     [].forEach.call(document.querySelectorAll(".adpage .gal:not(.kg)"),function(g){try{buildGallery(g)}catch(e){console.warn("kufar-ad gallery",e)}});
     [].forEach.call(document.querySelectorAll(".adpage .adside > .box:first-child:not([data-kh])"),function(b){try{buildHead(b)}catch(e){console.warn("kufar-ad head",e)}});
+    try{if(document.querySelector(".adpage"))buildReply()}catch(e){console.warn("kufar-ad reply",e)}
+    try{fixPostForm()}catch(e){console.warn("kufar-ad post",e)}
   }
   new MutationObserver(function(){if(!pend){pend=true;requestAnimationFrame(scan)}}).observe(document.documentElement,{childList:true,subtree:true});
   scan();
