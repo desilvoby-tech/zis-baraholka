@@ -269,6 +269,13 @@
     b.onclick=function(){var o=body.classList.toggle("kd-desc");b.setAttribute("aria-expanded",o?"false":"true");b.innerHTML=o?'Развернуть описание <span aria-hidden="true">⌄</span>':'Свернуть <span aria-hidden="true">⌃</span>'};
     body.after(b);return}}
 
+
+  /* ---------- На странице объявления (телефон) — белая системная полоса, кнопка «Написать» у самого низа, как у Куфара ---------- */
+  var THEME0=null;
+  function themeForAd(){var m=document.querySelector('meta[name="theme-color"]');if(!m)return;if(THEME0===null)THEME0=m.getAttribute("content")||"";
+    var onAd=!!document.querySelector(".adpage")&&matchMedia("(max-width:860px)").matches;var want=onAd?"#ffffff":THEME0;if(m.getAttribute("content")!==want)m.setAttribute("content",want);
+    document.documentElement.classList.toggle("kad-on",onAd)}
+
   /* ---------- Запуск ---------- */
   var pend=false;
   function scan(){pend=false;
@@ -280,6 +287,7 @@
     try{addTopIcons()}catch(e){console.warn("kufar-ad icons",e)}
     try{decorateCards()}catch(e){console.warn("kufar-ad cards",e)}
     try{if(document.querySelector(".adpage"))collapseDesc()}catch(e){console.warn("kufar-ad desc",e)}
+    try{themeForAd()}catch(e){console.warn("kufar-ad theme",e)}
   }
   new MutationObserver(function(){if(!pend){pend=true;requestAnimationFrame(scan)}}).observe(document.documentElement,{childList:true,subtree:true});
   scan();
