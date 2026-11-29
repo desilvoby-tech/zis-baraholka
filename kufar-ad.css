@@ -165,3 +165,20 @@ html body .grid .card .ph.kc-noimg .fav.kc-fav{color:#1d1d1f;filter:none}
 .kdl-svc .kdl-logo.nologo img{display:none}
 .kdl-svc .kdl-logo.nologo i{display:inline-block;width:10px;height:10px;border-radius:50%}
 .kdl-svc .kdl-logo.nologo b{display:inline;font-size:14px;color:#1d1d1f}
+
+/* ---- v7: оформление заказа как у Куфара — товар, «Как работает Абисто Доставка», шаги ---- */
+.kdl-prod{display:flex;gap:12px;align-items:center}
+.kdl-prod img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:#eef0f3}
+.kdl-pt{font-weight:600;line-height:1.3}
+.kdl-pp{font-size:20px;font-weight:800;margin-top:2px}
+.kdl-how{display:flex;align-items:center;gap:10px;border:1px solid var(--line,#e3e5e8);background:transparent;border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;color:var(--accent,#00b4ee);cursor:pointer;text-align:left}
+.kdl-q{width:24px;height:24px;border:1.5px solid var(--muted,#8a8f98);border-radius:50%;display:grid;place-items:center;color:var(--muted,#8a8f98);font-size:14px;font-weight:600;flex:none}
+.kdl-howtxt{background:#f2f3f5;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.45}
+.kdl-howtxt ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.kdl-step{font-size:17px;margin:6px 0 0}
+:root[data-theme="dark"] .kdl-howtxt{background:#232a38}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kdl-howtxt{background:#232a38}}
+
+/* ---- v7: «Развернуть описание» ---- */
+.kd-desc{max-height:7.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.kd-more{border:0;background:transparent;padding:6px 0 0;font:inherit;font-size:16px;color:var(--accent,#00b4ee);cursor:pointer}
