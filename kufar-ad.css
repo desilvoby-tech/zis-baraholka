@@ -199,3 +199,8 @@ html body .grid .card .ph.kc-noimg .fav.kc-fav{color:#1d1d1f;filter:none}
   html body .kdl-buy{min-height:44px;font-size:17px;padding:10px 16px}
   html body .kdl-card .btn{height:44px;font-size:16px}
 }
+/* ---- v9: на странице объявления (телефон) без поля поиска сверху, как у Куфара ---- */
+@media (max-width:860px){
+  html.kad-on header:has(#searchForm){display:none!important}
+  html.kad-on main.wrap{padding-top:0!important}
+}
