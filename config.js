@@ -15,7 +15,7 @@ window.ZIS_CONFIG = {
 (function(){try{var s=document.createElement("script");s.src="/search-fix.js?v=3";document.head.appendChild(s)}catch(e){}})();
 
 /* cats-fix (27.11.2026): плитки категорий на главной — ровная сетка в 2 ряда. Чтобы отключить — удалить этот блок. */
-(function(){try{var s=document.createElement("script");s.src="/cats-fix.js?v=1";document.head.appendChild(s)}catch(e){}})();
+(function(){try{var s=document.createElement("script");s.src="/cats-fix.js?v=2";document.head.appendChild(s)}catch(e){}})();
 
 /* mobile-search (28.11.2026): поиск на всю ширину на телефоне + закрытие фильтров + «Сбросить всё». Чтобы отключить — удалить этот блок. */
 (function(){try{var l=document.createElement("link");l.rel="stylesheet";l.href="/mobile-search.css?v=2";document.head.appendChild(l);var s=document.createElement("script");s.src="/mobile-search.js?v=2";s.defer=true;document.head.appendChild(s)}catch(e){}})();
