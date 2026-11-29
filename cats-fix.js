@@ -12,12 +12,30 @@
     document.head.appendChild(st)}
   function arrange(){var row=document.getElementById("catRow");if(!row)return;
     var tiles=[].slice.call(row.querySelectorAll(".cat"));if(!tiles.length||row.querySelector(".cgrid"))return;
-    var by={},used={},order=[];
-    tiles.forEach(function(t){by[t.classList.contains("allcats")?"*":t.getAttribute("data-cat")]=t});
-    COLS.forEach(function(c){c.forEach(function(k){if(by[k]&&!used[k]){order.push(by[k]);used[k]=1}})});
-    tiles.forEach(function(t){var k=t.classList.contains("allcats")?"*":t.getAttribute("data-cat");if(!used[k]){order.push(t);used[k]=1}}); /* новые разделы — в конец */
+    var order=smartOrder(tiles);
     var g=document.createElement("div");g.className="cgrid";order.forEach(function(t){g.appendChild(t)});
     row.innerHTML="";row.appendChild(g)}
+  /* 29.11.2026: порядок плиток подстраивается — чаще открываемые разделы и разделы с большим числом объявлений идут первыми.
+     Заходы считаются в этом браузере: клик по плитке и просмотр объявления из раздела. «Все» всегда первая;
+     широкие плитки встают в пару с широкими, узкие — с узкими (сетка остаётся ровной). */
+  var VK="abisto-catvisits",AK="abisto-catvis-ads";
+  function rd(k,d){try{return JSON.parse(localStorage.getItem(k)||"null")||d}catch(e){return d}}
+  function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function visit(cat){if(!cat)return;var v=rd(VK,{});v[cat]=(+v[cat]||0)+1;wr(VK,v)}
+  function keyOf(t){return t.classList.contains("allcats")?"*":t.getAttribute("data-cat")}
+  function smartOrder(tiles){var v=rd(VK,{}),base={};COLS.forEach(function(c,i){c.forEach(function(k,j){base[k]=i*2+j})});
+    var items=tiles.map(function(t){var k=keyOf(t),n=parseInt(((t.querySelector(".n")||{}).textContent||"").replace(/\D/g,""),10)||0;
+      return {t:t,k:k,wide:t.classList.contains("wide"),s:(+v[k]||0)*3+Math.log(n+1)/Math.LN2-(base[k]!=null?base[k]:99)*0.001}});
+    var all=null,rest=[];items.forEach(function(it){if(it.k==="*")all=it;else rest.push(it)});
+    rest.sort(function(a,b){return b.s-a.s});
+    var out=[];function take(pred){for(var i=0;i<rest.length;i++)if(pred(rest[i]))return rest.splice(i,1)[0];return null}
+    if(all){out.push(all.t);var p=take(function(x){return !x.wide})||take(function(){return true});if(p)out.push(p.t)}
+    while(rest.length){var a=rest.shift();out.push(a.t);var b=take(function(x){return x.wide===a.wide})||take(function(){return true});if(b)out.push(b.t)}
+    return out}
+  document.addEventListener("click",function(e){var c=e.target.closest&&e.target.closest(".cat-row .cat[data-cat]");if(c)visit(c.getAttribute("data-cat"))},true);
+  function adVisit(){var m=location.hash.match(/^#ad\/(\d+)/);if(!m)return;var seen=rd(AK,[]);if(seen.indexOf(m[1])>=0)return;
+    var n=0;(function t(){var a=rd("zis-ad-"+m[1],null);if(a&&a.cat){seen.push(m[1]);if(seen.length>300)seen=seen.slice(-300);wr(AK,seen);visit(a.cat)}else if(++n<20)setTimeout(t,300)})()}
+  addEventListener("hashchange",adVisit);adVisit();
   var n=0;
   (function wait(){
     if(typeof renderCats==="function"){
