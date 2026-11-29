@@ -21,7 +21,7 @@ window.ZIS_CONFIG = {
 (function(){try{var l=document.createElement("link");l.rel="stylesheet";l.href="/mobile-search.css?v=2";document.head.appendChild(l);var s=document.createElement("script");s.src="/mobile-search.js?v=2";s.defer=true;document.head.appendChild(s)}catch(e){}})();
 
 /* kufar-ad (29.11.2026): страница объявления как на Куфаре — галерея-лента со свайпом, счётчик, сердечко на фото, «Купить с доставкой». Заменяет kufar-gallery.css. Чтобы отключить — удалить этот блок. */
-(function(){try{var l=document.createElement("link");l.rel="stylesheet";l.href="/kufar-ad.css?v=6";document.head.appendChild(l);var s=document.createElement("script");s.src="/kufar-ad.js?v=6";s.defer=true;document.head.appendChild(s)}catch(e){}})();
+(function(){try{var l=document.createElement("link");l.rel="stylesheet";l.href="/kufar-ad.css?v=7";document.head.appendChild(l);var s=document.createElement("script");s.src="/kufar-ad.js?v=7";s.defer=true;document.head.appendChild(s)}catch(e){}})();
 
 /* qa-fix (27.11.2026): замечания проверки. Чтобы отключить — удалить этот блок. */
 (function(){try{var l=document.createElement("link");l.rel="stylesheet";l.href="/qa-fix.css?v=1";document.head.appendChild(l);var s=document.createElement("script");s.src="/qa-fix.js?v=1";s.defer=true;document.head.appendChild(s)}catch(e){}})();
