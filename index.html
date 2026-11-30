@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru https://mc.yandex.by https://yastatic.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src 'self' data: https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.abisto.by wss://api.abisto.by https://mc.yandex.ru https://mc.yandex.by wss://mc.yandex.ru https://nominatim.openstreetmap.org https://api.nbrb.by; media-src 'self' blob: https:; worker-src 'self' blob:; frame-src 'self' https://mc.yandex.ru https://mc.yandex.by; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://mc.yandex.ru https://mc.yandex.by https://yastatic.net https://cdnjs.cloudflare.com https://api-maps.yandex.ru https://*.api-maps.yandex.ru https://suggest-maps.yandex.ru https://*.maps.yandex.net https://yandex.ru; style-src 'self' 'unsafe-inline' blob: https://cdnjs.cloudflare.com; font-src 'self' data: https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.abisto.by wss://api.abisto.by https://mc.yandex.ru https://mc.yandex.by wss://mc.yandex.ru https://nominatim.openstreetmap.org https://api.nbrb.by https://api-maps.yandex.ru https://*.api-maps.yandex.ru https://suggest-maps.yandex.ru https://*.maps.yandex.net https://yandex.ru; media-src 'self' blob: https:; worker-src 'self' blob: data: https://api-maps.yandex.ru https://*.api-maps.yandex.ru https://yastatic.net; frame-src 'self' https://mc.yandex.ru https://mc.yandex.by https://api-maps.yandex.ru; child-src 'self' blob: https://api-maps.yandex.ru; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Абисто — бесплатные объявления в Беларуси: купить и продать</title>
@@ -705,7 +705,7 @@ header .search{overflow:visible}
 <div class="toast" id="toast" hidden></div>
 
 <script src="/supabase-2.118.0.js"></script>
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script src="/geo.js?v=2"></script>
 <script>
 "use strict";
@@ -1378,13 +1378,24 @@ function paintResults(){
   if(layoutMode==="map"){paintMap(box);return}
   box.innerHTML=grid(homeItems,layoutMode==="list")+(homeItems.length<homeTotal?`<div class="more"><button class="btn sec" id="loadMore">Показать ещё</button></div>`:"");
 }
-/* ---- карта объявлений (Leaflet + OpenStreetMap, бесплатно) ---- */
-let leafletP=null, mapObj=null;
+/* ---- карта объявлений: Яндекс Карты (API 2.1), запасной вариант — Leaflet + OpenStreetMap ---- */
+let leafletP=null, ymapsP=null, mapObj=null;
 function loadLeaflet(){
   if(window.L) return Promise.resolve();
   return leafletP||(leafletP=new Promise((ok,no)=>{
     const l=document.createElement("link"); l.rel="stylesheet"; l.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(l);
     const sc=document.createElement("script"); sc.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"; sc.onload=ok; sc.onerror=()=>{leafletP=null;no()}; document.head.appendChild(sc);
+  }));
+}
+function loadYmaps(){
+  if(window.ymaps&&ymaps.Map) return Promise.resolve();
+  return ymapsP||(ymapsP=new Promise((ok,no)=>{
+    const key=(window.ZIS_CONFIG&&ZIS_CONFIG.ymapsKey)||"";
+    if(!key){ymapsP=null;return no(new Error("no key"))}
+    const t=setTimeout(()=>{ymapsP=null;no(new Error("timeout"))},8000);
+    const sc=document.createElement("script"); sc.src="https://api-maps.yandex.ru/2.1/?lang=ru_RU&csp=true&apikey="+encodeURIComponent(key);
+    sc.onload=()=>{if(!window.ymaps){clearTimeout(t);ymapsP=null;return no(new Error("no ymaps"))}ymaps.ready(()=>{clearTimeout(t);ok()},e=>{clearTimeout(t);ymapsP=null;no(e)})};
+    sc.onerror=()=>{clearTimeout(t);ymapsP=null;no(new Error("load"))}; document.head.appendChild(sc);
   }));
 }
 const geoCache=lsGet("zis-geo",{});
@@ -1400,11 +1411,17 @@ async function geoCity(city){
 }
 async function paintMap(box){
   box.innerHTML=`<div id="adMap" class="admap"></div><p class="note" id="mapNote">Загружаем карту…</p>`;
-  try{await loadLeaflet()}catch(_){box.innerHTML=emptyBlock("Карта недоступна","Проверьте соединение и попробуйте ещё раз.");return}
+  let ya=true;
+  try{await loadYmaps()}catch(_){ya=false;try{await loadLeaflet()}catch(__){box.innerHTML=emptyBlock("Карта недоступна","Проверьте соединение и попробуйте ещё раз.");return}}
   if(!$("#adMap")) return;
-  if(mapObj){try{mapObj.remove()}catch(_){}}
-  const m=mapObj=L.map("adMap").setView([53.7,27.9],6);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap"}).addTo(m);
+  if(mapObj){try{mapObj.destroy?mapObj.destroy():mapObj.remove()}catch(_){}}
+  let m;
+  if(ya){
+    m=mapObj=new ymaps.Map("adMap",{center:[53.7,27.9],zoom:6,controls:["zoomControl","fullscreenControl","typeSelector"]},{suppressMapOpenBlock:false});
+  }else{
+    m=mapObj=L.map("adMap").setView([53.7,27.9],6);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap"}).addTo(m);
+  }
   const by={}; homeItems.forEach(a=>(by[a.city]=by[a.city]||[]).push(a));
   const cities=Object.keys(by), pts=[]; let done=0;
   for(const c of cities){
@@ -1412,8 +1429,15 @@ async function paintMap(box){
     done++; const nt=$("#mapNote"); if(nt) nt.textContent=done<cities.length?`Ставим точки: ${done} из ${cities.length}…`:`Показано ${homeItems.length} из ${homeTotal} объявлений. Города без точки на карте не показаны.`;
     if(!ll) continue; pts.push(ll);
     const list=by[c].slice(0,6).map(a=>`<a href="#ad/${a.id}">${esc(a.title)}</a> — ${a.price_type==="fixed"&&a.price!=null?esc(String(a.price))+"\u00a0ƃ":a.price_type==="free"?"даром":"договорная"}`).join("<br>");
-    L.marker(ll).addTo(m).bindPopup(`<b>${esc(c)}</b> · ${by[c].length}<br>${list}`);
-    if(pts.length>1) m.fitBounds(pts,{padding:[30,30],maxZoom:10});
+    const html=`<b>${esc(c)}</b> · ${by[c].length}<br>${list}`;
+    if(ya){
+      m.geoObjects.add(new ymaps.Placemark(ll,{balloonContent:html,hintContent:esc(c)+" · "+by[c].length,iconContent:String(by[c].length)},{preset:"islands#blueStretchyIcon"}));
+      if(pts.length>1) m.setBounds(m.geoObjects.getBounds(),{checkZoomRange:true,zoomMargin:30}).then(()=>{if(m.getZoom()>10)m.setZoom(10)});
+      else m.setCenter(ll,9);
+    }else{
+      L.marker(ll).addTo(m).bindPopup(html);
+      if(pts.length>1) m.fitBounds(pts,{padding:[30,30],maxZoom:10});
+    }
   }
 }
 async function renderRecent(){
