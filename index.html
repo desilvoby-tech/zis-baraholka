@@ -674,6 +674,13 @@ header .search{overflow:visible}
 .lg-agree{margin:0}.lg #tgMsg{text-align:center;margin:0}
 .lg-foot{border-top:1px solid var(--line);padding-top:12px;color:#9AA1AE;font-size:.9rem}
 @media(max-width:560px){.lg{border:0;border-radius:0;padding:16px 4px;background:transparent;margin-top:6px}.lg h1{font-size:1.45rem}}
+.mg-cols{columns:4 210px;column-gap:28px}
+.mg-g{break-inside:avoid;margin:0 0 16px}
+.mg-t{display:block;font-weight:800;font-size:15px;color:var(--ink);text-decoration:none;margin-bottom:6px}
+.mg-g ul{list-style:none;margin:0;padding:0}.mg-g li{padding:3px 0}
+.mg-g li a{color:#3a4250;text-decoration:none;font-size:14px}
+.mg-t:hover,.mg-g li a:hover{color:var(--accent);text-decoration:underline}
+@media(max-width:720px){.mg-cols{columns:1}.mg-g{border-bottom:1px solid var(--line);padding:10px 0;margin:0}.mg-g li{padding:6px 0}}
 </style>
 </head>
 <body>
@@ -859,19 +866,20 @@ const SUB3={
 "auto|Аксессуары":["Магнитолы", "Акустика и усилители", "Видеорегистраторы", "Навигаторы", "Чехлы и коврики", "Багажники и боксы", "Сигнализации"],
 "auto|Инструмент, оборудование":["Домкраты", "Компрессоры", "Пуско-зарядные устройства", "Наборы инструментов", "Диагностика"],
 "auto|Автохимия и автомасла":["Моторные масла", "Трансмиссионные масла", "Антифризы", "Автохимия", "Автокосметика"],
-"services|Услуги для авто":["СТО", "Шиномонтаж", "Кузовной ремонт", "Автоэлектрик", "Диагностика", "Автомойка", "Тюнинг"],
-"services|Бытовые услуги":["Уборка и клининг", "Химчистка", "Мойка окон", "Ремонт обуви", "Изготовление ключей", "Мастер на час"],
+"services|Услуги для авто":["Автосвет, ремонт фар", "Ремонт электрики", "Ремонт кондиционера", "Ремонт двигателя", "Тюнинг и допоборудование", "Ремонт тормозной системы", "Автостекла", "Ремонт выхлопной системы", "Ремонт топливной системы", "Ремонт трансмиссии", "Диагностика", "Мойка и уход за авто", "Ремонт ходовой части", "Ремонт рулевого управления", "Кузовной ремонт и покраска", "Ремонт спецтехники", "Шиномонтаж", "Установка газового оборудования", "Изготовление ключей для авто", "Замена масла", "Автоподбор"],
+"services|Бытовые услуги":["Клининг, уборка помещений", "Химчистка мебели, ковров", "Домашний мастер", "Дезинсекция, дезинфекция помещений", "Заточка ножей, инструмента", "Изготовление ключей", "Ремонт часов"],
 "services|Компьютерные услуги, интернет":["Установка Windows", "Удаление вирусов", "Настройка интернета", "Восстановление данных", "Создание сайтов"],
 "services|Ремонт техники и электроники":["Телефоны и планшеты", "Ноутбуки и компьютеры", "Бытовая техника", "Телевизоры", "Кофемашины", "Принтеры"],
-"services|Красота":["Маникюр", "Парикмахер", "Брови и ресницы", "Массаж", "Косметолог"],
-"services|Образовательные услуги":["Школьные предметы", "Иностранные языки", "Музыка", "Автошкола", "IT-курсы"],
-"services|Грузоперевозки":["По городу", "Междугородние", "Переезды"],
-"services|Строительные работы":["Строительство домов", "Кровля", "Фундамент", "Заборы и ворота", "Сварочные работы"],
-"services|Ремонт квартиры, дома":["Ремонт под ключ", "Сантехника", "Электрика", "Отделка", "Плитка", "Мастер на час"],
-"services|Услуги для торжеств":["Ведущий", "Аниматор", "Музыканты", "Оформление"],
-"services|Фото и видеосъемка":["Фотограф", "Видеограф", "Монтаж"],
-"services|Деловые услуги":["Юридические", "Бухгалтерские", "Переводы", "Реклама и маркетинг"],
+"services|Красота":["Косметология", "Макияж", "Маникюр, педикюр", "Парикмахер, прически", "Уход за ресницами, бровями", "Тату, пирсинг", "Эпиляция", "СПА-услуги, солярий", "Прочее"],
+"services|Образовательные услуги":["Курсы, семинары", "Услуги логопеда", "Услуги репетитора", "Прочие образовательные услуги"],
+"services|Грузоперевозки":["Перевозка грузов", "Перевозка негабаритных грузов", "Перегон автомобилей", "Услуги автовоза", "Переезды"],
+"services|Строительные работы":["Буровые, земляные работы", "Гидроизоляция", "Кладочные работы", "Кровельные работы", "Монтаж вентиляции", "Монтаж канализации", "Промышленный альпинизм", "Разнорабочие", "Сварочные работы", "Столярные работы", "Строительство бань, беседок \"под ключ\"", "Строительство домов \"под ключ\"", "Токарные работы", "Укладка тротуарной плитки", "Фундаментные работы", "Другие строительные работы"],
+"services|Ремонт квартиры, дома":["Демонтажные работы", "Дизайн и проектирование интерьеров", "Звукоизоляция", "Малярные работы", "Монтаж гипсокартона, перегородок", "Напольные работы", "Поклейка обоев", "Потолки", "Ремонт \"под ключ\"", "Установка и ремонт дверей"],
+"services|Услуги для торжеств":["Ведущий, тамада", "Ростовые куклы, аниматоры", "Шоу-программы, ансамбли", "Музыканты, DJ", "Кейтеринг, официанты", "Организация праздников \"под ключ\"", "Оформление залов", "Оформление подарков", "Стихи, песни на заказ", "Прочие услуги для торжеств"],
+"services|Деловые услуги":["Бухгалтерия, финансы", "Консультации по недвижимости", "Консультирование", "Юридические услуги", "IT, дизайн, маркетинг", "Услуги переводчика, секретаря", "Визовая поддержка"],
 "services|Аренда и прокат":["Аренда инструмента", "Аренда спецтехники", "Прокат авто", "Прокат спорттоваров"],
+"services|Здоровье":["Психология", "Диетология", "Услуги тренера, фитнес", "Массаж", "Подология", "Другое"],
+"services|Услуги для животных":["Передержка животных", "Дрессировка животных, кинолог, хендлер", "Груминг", "Ветеринарные услуги", "Выгул собак", "Услуги для сельхоз животных", "Прочие услуги для животных"],
 "appliances|Техника для кухни":["Микроволновки", "Мультиварки", "Блендеры", "Чайники", "Кофемашины", "Кофеварки и кофемолки", "Тостеры", "Мясорубки", "Миксеры", "Кухонные комбайны", "Аэрогрили"],
 "appliances|Крупная техника для кухни":["Холодильники", "Морозильники", "Плиты", "Духовые шкафы", "Варочные панели", "Вытяжки", "Посудомоечные машины"],
 "appliances|Техника для уборки":["Пылесосы", "Роботы-пылесосы", "Вертикальные пылесосы", "Моющие пылесосы", "Пароочистители"],
@@ -1159,10 +1167,17 @@ async function loadSubCounts(){
 let megaCat="";
 const isNarrow=()=>matchMedia("(max-width:720px)").matches;
 function megaRight(){
+  /* 02.12.2026: как на kufar.by — подкатегории жирным, под ними виды (третий уровень), колонками */
   const c=CAT[megaCat]; if(!c) return "";
+  const grp=x=>{const k=SUB3[c.id+"|"+x]||[];return `<div class="mg-g"><a href="#" class="mg-t" data-mgo="${c.id}" data-msub="${esc(x)}">${esc(x)}</a>${k.length?`<ul>${k.map(v=>`<li><a href="#" data-mgo="${c.id}" data-msub="${esc(x)}" data-mkind="${esc(v)}">${esc(v)}</a></li>`).join("")}</ul>`:""}</div>`};
   return `<button class="mega-back" type="button" data-mback>← Все категории</button>
     <a href="#" class="mega-h" data-mgo="${c.id}">${esc(c.name)}${catCounts[c.id]?` <span class="cnt">${catCounts[c.id]}</span>`:""} <span aria-hidden="true">→</span></a>
-    ${c.subs.length?`<ul class="mega-subs">${c.subs.map(x=>`<li><a href="#" data-mgo="${c.id}" data-msub="${esc(x)}">${esc(x)}</a></li>`).join("")}</ul>`:'<p class="note">Подкатегорий нет — смотрите все объявления раздела.</p>'}`;
+    ${c.subs.length?`<div class="mg-cols">${c.subs.map(grp).join("")}</div>`:'<p class="note">Подкатегорий нет — смотрите все объявления раздела.</p>'}`;
+}
+/* одинаковое открытие категорий отовсюду: кнопка «Категории», плитки на главной, «Все», страница #cats */
+function openMega(cat){
+  megaCat=cat||S.cat||megaCat||CATS[0].id;const keep=megaCat;toggleMega(true);megaCat=keep;renderMega();
+  const m=$("#mega");if(cat&&isNarrow()&&m){m.querySelector(".mega-in").classList.add("sub");m.classList.add("sub");m.scrollTop=0}
 }
 function renderMega(){
   if(!megaCat) megaCat=S.cat||CATS[0].id;
@@ -1173,7 +1188,7 @@ function renderMega(){
 function toggleMega(open){
   const m=$("#mega"), b=$("#catBtn"); if(!m) return;
   open=open==null?m.hidden:open;
-  if(open){m.style.top=Math.max(0,document.querySelector("header").getBoundingClientRect().bottom)+"px";m.classList.remove("sub");megaCat=S.cat||megaCat||CATS[0].id;renderMega()}
+  if(open){m.style.top=Math.max(0,document.querySelector("header").getBoundingClientRect().bottom)+"px";m.classList.remove("sub");megaCat=megaCat||S.cat||CATS[0].id;renderMega()}
   m.hidden=!open; b.setAttribute("aria-expanded",String(open)); b.classList.toggle("on",open);
   document.body.classList.toggle("mega-open",open&&isNarrow());
 }
@@ -2112,7 +2127,7 @@ async function route(){
   window.scrollTo(0,0); document.body.classList.remove("has-adbar");
   try{
     if(v==="home") await renderHome();
-    else if(v==="cats") {renderAllCats();setMeta(...SEO_PAGES.cats)}
+    else if(v==="cats") {location.replace("#");setTimeout(()=>openMega(),80)}
     else if(v==="rules"||v==="privacy"||v==="requisites"||v==="safety") {renderLegal(v);setMeta(...(SEO_PAGES[v]||SEO_PAGES.privacy))}
     else if(v==="ad") await renderAd(arg);
     else if(v==="post") {await renderPost();setMeta(...SEO_PAGES.post)}
@@ -2196,16 +2211,16 @@ function wire(){
   attachSuggest($("#q"),abistoSuggest,abistoPick);
   {const u=new URLSearchParams(location.search).get("q");if(u){S.q=u.slice(0,100);$("#q").value=S.q}}
   $("#searchForm").addEventListener("submit",e=>{e.preventDefault();S.q=$("#q").value.trim();S.region=$("#regionTop").value;S.city="";S.user="";goHome()});
-  $("#catRow").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;const c=b.dataset.cat;const keep={q:S.q,region:S.region,city:S.city,sort:S.sort,cond:hasCond(c)?S.cond:""};S={...freshFilters(),...keep,cat:S.cat===c?"":c};goHome()});
+  $("#catRow").addEventListener("click",e=>{const all=e.target.closest(".allcats");const b=e.target.closest("[data-cat]");if(!all&&!b)return;e.preventDefault();e.stopPropagation();openMega(all?(S.cat||CATS[0].id):b.dataset.cat)});
   document.addEventListener("click",e=>{
     const t=e.target;
-    if(t.closest("#catBtn")){toggleMega();return}
+    if(t.closest("#catBtn")){if($("#mega").hidden)megaCat=S.cat||megaCat;toggleMega();return}
     const m=$("#mega"); if(!m||m.hidden) return;
     const mc=t.closest("[data-mcat]");
     if(mc){e.preventDefault(); if(isNarrow()){pickMega(mc.dataset.mcat);m.querySelector(".mega-in").classList.add("sub");m.classList.add("sub");m.scrollTop=0}else{S=freshFilters();S.cat=mc.dataset.mcat;toggleMega(false);goHome()} return}
     if(t.closest("[data-mback]")){m.querySelector(".mega-in").classList.remove("sub");m.classList.remove("sub");return}
     const mg=t.closest("[data-mgo]");
-    if(mg){e.preventDefault();S=freshFilters();S.cat=mg.dataset.mgo;S.sub=mg.dataset.msub||"";toggleMega(false);goHome();return}
+    if(mg){e.preventDefault();S=freshFilters();S.cat=mg.dataset.mgo;S.sub=mg.dataset.msub||"";if(mg.dataset.mkind)S.eq={kind:mg.dataset.mkind};toggleMega(false);goHome();return}
     if(!t.closest(".mega-in")) toggleMega(false);
   });
   document.addEventListener("mouseover",e=>{const mc=e.target.closest&&e.target.closest("#mega [data-mcat]");if(mc&&!isNarrow()&&mc.dataset.mcat!==megaCat){clearTimeout(pickMega.t);pickMega.t=setTimeout(()=>pickMega(mc.dataset.mcat),60)}});
