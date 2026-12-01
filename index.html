@@ -704,8 +704,52 @@ header .search{overflow:visible}
 @media(max-width:640px){.cat-row .cat.allcats .ic svg,.cat.allcats .ic svg{width:56px!important;height:56px!important}}
 /* машинка «есть доставка» на фото карточки */
 .card .ph{position:relative}
-.card .dlv-b{position:absolute;left:8px;bottom:8px;z-index:2;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.95);color:#00A0D6;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.card .tag-dlv{display:inline-flex;align-items:center;color:#2F6FE0;line-height:1;vertical-align:middle}.card .tags{align-items:center}
 .ext-note{margin:14px 0 0;font-size:11px;line-height:1.4;color:#A3A9B4;opacity:.85}
+/* веб-версия: 4 объявления в строке, как на Куфаре (02.12.2026) */
+@media(min-width:1000px){.grid:not(.list){grid-template-columns:repeat(4,minmax(0,1fr))!important}.recent .grid:not(.list){grid-template-columns:repeat(6,minmax(0,1fr))!important}}
+@media(min-width:700px) and (max-width:999px){.grid:not(.list){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+/* личный кабинет как на Куфаре (02.12.2026) */
+.kp{max-width:680px;margin:0 auto;padding:6px 0 30px}
+.kp-head{display:flex;align-items:center;gap:16px;padding:14px 4px 18px;text-decoration:none;color:inherit}
+.kp .avatar.kp-av{width:84px;height:84px;border-radius:18px;font-size:34px;font-weight:800;background:#EEF0F3;color:#9AA1AE;flex:none}
+.kp .avatar.kp-av img{border-radius:18px}
+.kp-hn{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.kp-hn b{font-size:22px;font-weight:800}.kp-hn span{color:#8A909C;font-size:17px}
+.kp-chev{color:#9AA1AE}
+.kp-promo{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;background:#F1F2F4;margin:0 -16px;padding:16px;scrollbar-width:none}
+.kp-promo::-webkit-scrollbar{display:none}
+.kp-card{flex:0 0 86%;max-width:420px;scroll-snap-align:center;display:flex;gap:14px;background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.08);text-decoration:none;color:#1F2430}
+.kp-ci{width:48px;height:48px;border-radius:12px;background:#E6F7FD;display:grid;place-items:center;font-size:24px;flex:none}
+.kp-card b{display:block;font-size:17px}.kp-card span span{display:block;color:#6B7280;font-size:14px;margin:2px 0 8px}.kp-card em{font-style:normal;font-weight:800;color:#0098CC}
+.kp-list{display:flex;flex-direction:column;padding-top:8px}
+.kp-list hr{border:0;border-top:1px solid #E6E8EC;margin:6px 0 6px 56px}
+.kp-row{display:flex;align-items:center;gap:18px;padding:13px 4px;text-decoration:none;color:#1F2430;font-size:17px;background:none;border:0;width:100%;text-align:left;cursor:pointer;font-family:inherit}
+.kp-row:hover{background:#F7F8FA;border-radius:10px}
+.kp-ic{width:30px;height:30px;color:#9AA1AE;display:grid;place-items:center;flex:none}.kp-ic svg{width:28px;height:28px}
+.kp-t{flex:1;min-width:0}
+.kp-acc,.kp-acc .kp-ic{color:#00A0D6}.kp-acc .kp-ic svg{width:32px;height:32px}
+.kp-blue,.kp-blue .kp-ic{color:#2F6FE0}
+.kp-out,.kp-out .kp-ic{color:#C23B2E}
+.kp-badge{background:#E5484D;color:#fff;border-radius:999px;font-size:13px;font-weight:800;padding:2px 8px}
+.kp-new{background:#E5484D;color:#fff;border-radius:6px;font-size:12px;font-weight:800;padding:2px 7px}
+.kp-top{display:flex;align-items:center;gap:18px;padding:8px 0 14px}.kp-top h1{font-size:24px;margin:0}.kp-back{color:#1F2430;display:grid;place-items:center}
+.kp-sec{padding:6px 0 14px}.kp-sec h2{font-size:18px;font-weight:800;margin:6px 0 10px}
+.kp-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #E6E8EC;font-size:16px}
+.kp-line:last-child{border-bottom:0}
+.kp-line input{border:0;outline:none;text-align:right;color:#6B7280;font:inherit;background:transparent;min-width:0;flex:1}
+.kp-line em{font-style:normal;color:#8A909C;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kp-band{height:10px;background:#F1F2F4;margin:4px -16px}
+.kp-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #DDE1E6;margin-top:8px}
+.kp-tabs button{border:0;background:none;padding:14px 6px;font:700 17px inherit;color:#9AA1AE;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.kp-tabs button.on{color:#1F2430;border-bottom-color:#00B4EE}
+.kp-me{display:flex;align-items:flex-start;gap:16px;margin:16px 0}
+.kp-avw{position:relative;cursor:pointer;flex:none}
+.kp-pen{position:absolute;right:-8px;bottom:-8px;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18);display:grid;place-items:center;color:#5B6478}
+.kp-edit .field{margin-bottom:12px}.kp-edit .field label{font-size:15px;color:#1F2430}
+.kp-edit .inp{border-radius:10px;padding:12px 14px;font-size:16px}
+.kp-lnk{border:0;background:none;color:#0098CC;font:600 16px inherit;padding:4px 0;cursor:pointer}
+.kp-save{padding:14px 0}.kp-save .btn{width:100%;justify-content:center;padding:14px;font-size:17px;border-radius:12px}
+@media(min-width:721px){.kp-promo{margin:0;border-radius:14px}.kp-card{flex-basis:46%}.kp-band{margin:4px 0;border-radius:6px}}
 </style>
 </head>
 <body>
@@ -757,7 +801,7 @@ header .search{overflow:visible}
 <div class="toast" id="toast" hidden></div>
 
 <script src="/supabase-2.118.0.js"></script>
-<script src="config.js?v=9"></script>
+<script src="config.js?v=10"></script>
 <script src="/geo.js?v=3"></script>
 <link rel="stylesheet" href="/vertical.css?v=2">
 <script src="/vertical.js?v=3"></script>
@@ -1143,13 +1187,13 @@ function catPh(cat,big){
   return `<div class="catph${big?" big":""}" style="--ph-bg:${bg};--ph-fg:${fg}">${c?(catArt(cat)||c.ic):NOPH}<span>${c?esc(c.name):"Без фото"}</span></div>`;
 }
 /* 02.12.2026: значок машинки, если продавец отправляет доставкой */
-const TRUCK='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 5h13v11H1z"/><path d="M14 9h4l4 4v3h-8z"/><circle cx="5.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>';
+const TRUCK='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M2 5.5A1.5 1.5 0 0 1 3.5 4h9A1.5 1.5 0 0 1 14 5.5V7h3.2a2 2 0 0 1 1.6.8l2.8 3.7a2 2 0 0 1 .4 1.2V16a1.5 1.5 0 0 1-1.5 1.5h-.7a2.8 2.8 0 0 1-5.6 0H9.8a2.8 2.8 0 0 1-5.6 0h-.7A1.5 1.5 0 0 1 2 16zM16 9v3h4l-2.2-3z"/><circle cx="7" cy="17.5" r="1.4" fill="#fff"/><circle cx="17" cy="17.5" r="1.4" fill="#fff"/><path d="M4.5 8h6M4.5 10.5h4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>';
 function card(a){
   adCache.set(a.id,a);
   const n=(a.photos||[]).length;
-  const tags=(PROMO.top.has(a.id)?'<span class="tag top">Топ</span>':"")+(a.is_demo?'<span class="tag demo">Пример объявления</span>':"")+(a.status==="sold"?'<span class="tag sold">Продано</span>':"")+(a.haggle&&a.price_type==="fixed"?'<span class="tag">Торг</span>':"")+(a.cond==="new"&&hasCond(a.cat)?'<span class="tag">Новое</span>':"");
+  const tags=(PROMO.top.has(a.id)?'<span class="tag top">Топ</span>':"")+(a.is_demo?'<span class="tag demo">Пример объявления</span>':"")+(a.status==="sold"?'<span class="tag sold">Продано</span>':"")+(a.haggle&&a.price_type==="fixed"?'<span class="tag">Торг</span>':"")+(a.cond==="new"&&hasCond(a.cat)?'<span class="tag">Новое</span>':"")+(a.attrs&&a.attrs.delivery?`<span class="tag-dlv" title="Есть доставка" aria-label="Есть доставка">${TRUCK}</span>`:"");
   return `<a class="card${a.status==="sold"?" is-sold":""}${PROMO.hl.has(a.id)?" is-hl":""}" href="#ad/${a.id}">
-    <div class="ph">${n?"":catPh(a.cat)}${n?`<img alt="${esc(a.title||"")}" loading="lazy" src="${esc(photoUrl(a.photos[0],true))}">`:""}${n>1?`<span class="np">${n} фото</span>`:""}${a.attrs&&a.attrs.delivery?`<span class="dlv-b" title="Есть доставка" aria-label="Есть доставка">${TRUCK}</span>`:""}
+    <div class="ph">${n?"":catPh(a.cat)}${n?`<img alt="${esc(a.title||"")}" loading="lazy" src="${esc(photoUrl(a.photos[0],true))}">`:""}${n>1?`<span class="np">${n} фото</span>`:""}
       <button type="button" class="fav" data-fav="${a.id}" aria-pressed="${favs.has(a.id)}" aria-label="В избранное">${HEART}</button></div>
     <div class="cbody">${fmtPrice(a)}<div class="ctitle">${esc(a.title)}</div>${tags?`<div class="tags">${tags}</div>`:""}
       <div class="meta"><span>${esc(a.city)}${distOf(a)?", "+esc(distOf(a)):""}</span><span>${esc(fmtDate(a.bumped_at))}</span></div></div></a>`;
@@ -1837,29 +1881,92 @@ async function myAction(act,idsArr){
   }
   idsArr.forEach(id=>mySel.delete(id)); loadCatCounts(); renderMy();
 }
-async function renderProfile(){
+/* 02.12.2026: личный кабинет как на Куфаре — меню профиля, «Персональные данные», уведомления, настройки */
+const KP_IC={
+  add:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M12 7v10M7 12h10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  ads:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="10" rx="1"/><rect x="13" y="3" width="8" height="6" rx="1"/><rect x="13" y="11" width="8" height="10" rx="1"/><rect x="3" y="15" width="8" height="6" rx="1"/></svg>',
+  fav:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3A5.5 5.5 0 0 1 12 5.6a5.5 5.5 0 0 1 9.6 6.1C19.5 16.4 12 21 12 21z"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+  msg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>',
+  box:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l9 5v10l-9 5-9-5V7z" opacity=".9"/><path d="M3 7l9 5 9-5M12 12v10" stroke="#fff" stroke-width="1.6" fill="none"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2.5 2.5 0 0 0 2.4-2H9.6A2.5 2.5 0 0 0 12 22zM19 17l-1.6-1.8V10a5.4 5.4 0 0 0-4.4-5.3V4a1 1 0 0 0-2 0v.7A5.4 5.4 0 0 0 6.6 10v5.2L5 17v1h14z"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1L11 21h4l.4-2.9a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>',
+  biz:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 4h6a1 1 0 0 1 1 1v2h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4V5a1 1 0 0 1 1-1zm1 3h4V6h-4z"/></svg>',
+  help:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.8M12 17.2v.3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+  doc:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M8 12h8M8 16h6" stroke="#fff" stroke-width="1.8"/></svg>',
+  info:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.5v.3" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z"/></svg>',
+  out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>',
+  back:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>'};
+const kpRow=(href,ic,t,extra="",cls="",attrs="")=>`<a class="kp-row ${cls}" href="${href}" ${attrs}><span class="kp-ic">${KP_IC[ic]}</span><span class="kp-t">${t}</span>${extra}</a>`;
+const kpTop=(t,back="#profile")=>`<div class="kp-top"><a href="${back}" class="kp-back" aria-label="Назад">${KP_IC.back}</a><h1>${t}</h1></div>`;
+async function renderProfile(arg){
   if(needLogin()) return;
+  document.title="Профиль — Абисто";
+  if(arg==="edit"||arg==="biz") return renderProfileEdit(arg==="biz");
+  if(arg==="notify"){view().innerHTML=`<div class="kp">${kpTop("Уведомления")}<div class="kp-sec">${tgNotifyBlock()}<p class="note" style="margin-top:12px">Уведомления о новых объявлениях настраиваются у сохранённых поисков в <a href="#favs">Избранном</a>.</p></div></div>`;return}
+  if(arg==="settings"){view().innerHTML=`<div class="kp">${kpTop("Настройки")}<div class="kp-sec">${accountBlock()}</div><div class="kp-list">${kpRow("#profile/edit","gear","Персональные данные")}${kpRow("#profile/notify","bell","Уведомления")}</div></div>`;try{sb.from("profiles").select("ext").eq("id",user.id).maybeSingle().then(({data})=>{const el=$("#acctExt");if(el&&data&&data.ext)el.innerHTML=extSummary(data.ext)+extNote(data.ext)},()=>{})}catch(_){}return}
+  const biz=me&&me.is_business;
+  view().innerHTML=`<div class="kp">
+    <a class="kp-head" href="#profile/edit">${avatarHtml(me,"kp-av")}<span class="kp-hn"><b>${esc((me&&(biz&&me.shop_name||me.name))||"Пользователь")}</b><span>${biz?"Компания":"Частное лицо"}</span></span><span class="kp-chev">${KP_IC.chev}</span></a>
+    <div class="kp-promo">${[["/nedvizhimost","🏠","Недвижимость","Купить, снять или посуточно","Смотреть квартиры"],["/avto","🚗","Авто","Легковые, запчасти, шины","Подобрать авто"],["/uslugi","🛠","Услуги","Мастера и специалисты рядом","Найти специалиста"],["#post","📣","Продайте ненужное","Объявление — бесплатно за пару минут","Подать объявление"]].map(x=>`<a class="kp-card" href="${x[0]}"><span class="kp-ci">${x[1]}</span><span><b>${x[2]}</b><span>${x[3]}</span><em>${x[4]}</em></span></a>`).join("")}</div>
+    <div class="kp-list">
+      ${kpRow("#post","add","Подать объявление","","kp-acc")}
+      <hr>
+      ${kpRow("#my","ads","Мои объявления")}
+      ${kpRow("#favs","fav","Избранное")}
+      ${kpRow("#user/"+user.id,"star","Отзывы")}
+      ${kpRow("#my","up","Услуги продвижения","","kp-blue")}
+      ${kpRow("#msgs","msg","Сообщения",unread?`<span class="kp-badge">${unread}</span>`:"")}
+      ${kpRow("#","box","Заказы с доставкой","","","data-kcart")}
+      <hr>
+      ${kpRow("#profile/notify","bell","Уведомления")}
+      ${kpRow("#profile/settings","gear","Настройки")}
+      <hr>
+      ${kpRow("#profile/biz","biz","Для бизнеса",biz?"":'<span class="kp-new">Новое</span>')}
+      <hr>
+      ${kpRow("#safety","shield","Безопасные сделки")}
+      ${kpRow("#privacy","doc","Политика обработки персональных данных")}
+      ${kpRow("#rules","info","Правила")}
+      ${kpRow("#requisites","help","Реквизиты")}
+      ${isAdmin?kpRow("#admin","gear","Модерация"):""}
+      <hr>
+      <button type="button" class="kp-row kp-out" id="logout"><span class="kp-ic">${KP_IC.out}</span><span class="kp-t">Выйти</span></button>
+    </div></div>`;
+  const kc=view().querySelector("[data-kcart]");if(kc)kc.onclick=e=>{e.preventDefault();if(window.kadOpenCart)window.kadOpenCart();else toast("Корзина пуста")};
+}
+function renderProfileEdit(bizTab){
   let region="";for(const [r,cs] of Object.entries(REGIONS))if(me&&cs.includes(me.city))region=r;
-  view().innerHTML=`<form class="form narrow" id="profForm">
-    <div class="toolbar"><h1>Настройки профиля</h1></div>
-    <div class="panel">
-      <div class="userhead">${avatarHtml(me,"lg")}<label class="btn sec" for="avFile">Сменить фото</label><input type="file" id="avFile" accept="image/*" hidden></div>
-      <div class="field"><label for="prName">Имя</label><input class="inp" id="prName" maxlength="40" value="${esc(me?me.name:"")}"></div>
-      <div class="field"><label for="prPhone">Телефон для объявлений</label><input class="inp" id="prPhone" maxlength="20" inputmode="tel" value="${esc(me&&me.phone||"")}"></div>
+  const biz=bizTab||!!(me&&me.is_business);
+  view().innerHTML=`<form class="kp kp-edit" id="profForm">${kpTop("Персональные данные")}
+    <div class="kp-sec"><h2>Данные профиля</h2>
+      <label class="kp-line"><span>Номер телефона</span><input id="prPhone" maxlength="20" inputmode="tel" placeholder="+375 __ ___-__-__" value="${esc(me&&me.phone||"")}"></label>
+      <div class="kp-line"><span>E-mail</span><em>${esc(user&&user.email&&!/@(telegram|yandex|mailru)\.abisto\.by$/.test(user.email)?user.email:"не указан")}</em></div></div>
+    <div class="kp-band"></div>
+    <div class="kp-tabs"><button type="button" data-kptab="0" class="${biz?"":"on"}">Частное лицо</button><button type="button" data-kptab="1" class="${biz?"on":""}">Компания</button></div>
+    <input type="checkbox" id="prBiz" hidden ${biz?"checked":""}>
+    <div class="kp-sec">
+      <div class="kp-me"><label class="kp-avw" for="avFile" title="Сменить фото">${avatarHtml(me,"kp-av")}<span class="kp-pen"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M3 17.2V21h3.8l11-11-3.8-3.8zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8z"/></svg></span></label><input type="file" id="avFile" accept="image/*" hidden>
+        <span class="kp-hn"><b>${esc(me&&me.name||"Пользователь")}</b><span>${biz?"Компания":"Частное лицо"}</span></span></div>
+      <div class="field"><label for="prName">Имя*</label><input class="inp" id="prName" maxlength="40" value="${esc(me?me.name:"")}"></div>
       <div class="row2"><div class="field"><label for="prRegion">Область</label><select class="inp" id="prRegion">${regionOptions(region,"Не указана")}</select></div>
       <div class="field"><label for="prCity">Город</label><select class="inp" id="prCity">${region?cityOptions(region,me&&me.city,"Введите город"):allCityOptions(me&&me.city)}</select></div></div>
+      <p class="note" style="margin:-4px 0 0">Город подставляется в новые объявления.</p>
+      <div class="kp-bizf" ${biz?"":"hidden"}>
+        <div class="field"><label for="prShop">Название компании или магазина</label><input class="inp" id="prShop" maxlength="60" placeholder="Например, «Сервисный центр на Брестской»" value="${esc(me&&me.shop_name||"")}"></div>
+        <div class="field"><label for="prAbout">О компании</label><textarea class="inp" id="prAbout" maxlength="2000" rows="4" placeholder="Чем занимаетесь, гарантии, доставка">${esc(me&&me.about||"")}</textarea></div>
+        <div class="field"><label for="prAddr">Адрес</label><input class="inp" id="prAddr" maxlength="300" value="${esc(me&&me.address||"")}"></div>
+        <div class="row2"><div class="field"><label for="prHours">Часы работы</label><input class="inp" id="prHours" maxlength="200" placeholder="Пн–Пт 10:00–19:00" value="${esc(me&&me.work_hours||"")}"></div>
+        <div class="field"><label for="prSite">Сайт</label><input class="inp" id="prSite" maxlength="200" inputmode="url" placeholder="https://" value="${esc(me&&me.website||"")}"></div></div>
+      </div>
     </div>
-    <div class="panel"><h2 class="sub2">Уведомления в Telegram</h2>${tgNotifyBlock()}</div>
-    <div class="panel"><h2 class="sub2">Магазин или мастерская</h2>
-      <label class="check"><input type="checkbox" id="prBiz" ${me&&me.is_business?"checked":""}> Я продаю как компания или ИП</label>
-      <div class="field"><label for="prShop">Название</label><input class="inp" id="prShop" maxlength="60" placeholder="Например, «Сервисный центр на Брестской»" value="${esc(me&&me.shop_name||"")}"></div>
-      <div class="field"><label for="prAbout">О себе или о компании</label><textarea class="inp" id="prAbout" maxlength="2000" rows="4" placeholder="Чем занимаетесь, гарантии, доставка">${esc(me&&me.about||"")}</textarea></div>
-      <div class="field"><label for="prAddr">Адрес</label><input class="inp" id="prAddr" maxlength="300" value="${esc(me&&me.address||"")}"></div>
-      <div class="row2"><div class="field"><label for="prHours">Часы работы</label><input class="inp" id="prHours" maxlength="200" placeholder="Пн–Пт 10:00–19:00" value="${esc(me&&me.work_hours||"")}"></div>
-      <div class="field"><label for="prSite">Сайт</label><input class="inp" id="prSite" maxlength="200" inputmode="url" placeholder="https://" value="${esc(me&&me.website||"")}"></div></div>
-    </div>
+    <div class="kp-band"></div>
+    <div class="kp-sec kp-bizinfo" ${biz?"hidden":""}><h2>Бизнес-профиль</h2><p class="note">Для компаний и ИП: название магазина, адрес, часы работы и сайт на странице продавца — покупатели доверяют больше.</p><button type="button" class="kp-lnk" data-kptab="1">Изменить тип профиля на «Компания» ›</button></div>
     <div class="err" id="prErr" hidden></div>
-    <div class="actions"><button class="btn" type="submit">Сохранить</button><a class="btn sec" href="#my">Назад</a></div></form>`;
+    <div class="kp-save"><button class="btn" type="submit">Сохранить</button></div></form>`;
+  view().querySelectorAll("[data-kptab]").forEach(b=>b.onclick=()=>{const on=b.dataset.kptab==="1";$("#prBiz").checked=on;view().querySelectorAll(".kp-tabs button").forEach(x=>x.classList.toggle("on",(x.dataset.kptab==="1")===on));view().querySelector(".kp-bizf").hidden=!on;view().querySelector(".kp-bizinfo").hidden=on;view().querySelector(".kp-me .kp-hn span").textContent=on?"Компания":"Частное лицо";if(on)$("#prShop").focus()});
 }
 
 /* ================= ИЗБРАННОЕ ================= */
@@ -2166,7 +2273,7 @@ async function route(){
     else if(v==="post") {await renderPost();setMeta(...SEO_PAGES.post)}
     else if(v==="edit") await renderPost(arg);
     else if(v==="my") await renderMy();
-    else if(v==="profile") await renderProfile();
+    else if(v==="profile") await renderProfile(arg);
     else if(v==="favs") await renderFavs();
     else if(v==="msgs") await renderMsgs();
     else if(v==="chat") await renderChat(arg);
@@ -2326,7 +2433,7 @@ function wire(){
     if(id==="prRegion"){const cv=$("#prCity").value;$("#prCity").innerHTML=t.value?cityOptions(t.value,cv,"Введите город"):allCityOptions(cv);$("#prCity").dispatchEvent(new Event("change"))}
     if(id==="prCity"&&t.value&&!$("#prRegion").value){$("#prRegion").value=regionOfCity(t.value);$("#prRegion").dispatchEvent(new Event("change"))}
     if(id==="pFiles"){const room=10-draft.photos.length-draft.newFiles.length;[...t.files].slice(0,room).forEach(file=>draft.newFiles.push({file,preview:URL.createObjectURL(file)}));if(t.files.length>room)toast("Можно добавить не больше 10 фото");t.value="";renderPicBox()}
-    if(id==="avFile"&&t.files[0]){try{toast("Загружаем фото…");const old=me.avatar;const base=await uploadPhoto(t.files[0],false);const {error}=await sb.from("profiles").update({avatar:base}).eq("id",user.id);if(error)throw error;if(old&&!/^https?:/.test(old))sb.storage.from("photos").remove([old+".jpg"]);me.avatar=base;profCache.set(user.id,me);renderProfile();paintMe();toast("Фото профиля обновлено")}catch(err){toast(errText(err))}}
+    if(id==="avFile"&&t.files[0]){try{toast("Загружаем фото…");const old=me.avatar;const base=await uploadPhoto(t.files[0],false);const {error}=await sb.from("profiles").update({avatar:base}).eq("id",user.id);if(error)throw error;if(old&&!/^https?:/.test(old))sb.storage.from("photos").remove([old+".jpg"]);me.avatar=base;profCache.set(user.id,me);renderProfile(currentArg());paintMe();toast("Фото профиля обновлено")}catch(err){toast(errText(err))}}
   });
   document.addEventListener("submit",async e=>{
     const id=e.target.id;
@@ -2360,7 +2467,7 @@ function wire(){
         is_business:$("#prBiz").checked,shop_name:$("#prShop").value.trim()||null,about:$("#prAbout").value.trim()||null,address:$("#prAddr").value.trim()||null,work_hours:$("#prHours").value.trim()||null,website:site||null};
       const {error}=await sb.from("profiles").update(upd).eq("id",user.id);
       if(error){er.textContent=errText(error);er.hidden=false;return}
-      Object.assign(me,upd);profCache.set(user.id,me);paintMe();toast("Профиль сохранён");location.hash="#my"}
+      Object.assign(me,upd);profCache.set(user.id,me);paintMe();toast("Профиль сохранён");location.hash="#profile"}
   });
   document.addEventListener("keydown",e=>{if(e.target.id==="chatText"&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#chatForm").requestSubmit()}});
 }

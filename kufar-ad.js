@@ -159,7 +159,7 @@
     '<li>В корзине товары собраны по продавцам: каждый продавец отправляет свою посылку.</li>'+
     '<li>Нажмите «Оформить заказ» у продавца — один раз укажите отделение Европочты и получателя для всех его товаров.</li>'+
     '<li>Продавцу уйдёт одно сообщение со списком. Оплата — на почте при получении, доставка от '+money(DLV_FROM)+' ƃ за посылку.</li></ol></details>';
-  function openCart(){var items=cart(),groups={},keys=[];items.forEach(function(i){var k=i.s||("x"+i.id);if(!groups[k]){groups[k]=[];keys.push(k)}groups[k].push(i)});
+  window.kadOpenCart=function(){openCart()};function openCart(){var items=cart(),groups={},keys=[];items.forEach(function(i){var k=i.s||("x"+i.id);if(!groups[k]){groups[k]=[];keys.push(k)}groups[k].push(i)});
     var html=items.length?keys.map(function(k,gi){var g=groups[k],sum=0,all=true;g.forEach(function(i){if(i.pr!=null)sum+=i.pr;else all=false});
       return '<div class="kc-grp"><div class="kc-gh">Продавец '+(keys.length>1?gi+1:"")+(g[0].c?' · '+esc(g[0].c):'')+'</div>'+
         g.map(function(i){return '<div class="kc-it">'+(i.ph?'<img src="'+esc(i.ph)+'" alt="">':'<span class="kc-ph"></span>')+'<a href="#ad/'+esc(i.id)+'"><span>'+esc(i.t)+'</span><b>'+(i.pr!=null?money(i.pr)+" ƃ":"Цена договорная")+'</b></a><button type="button" class="kc-rm" data-rm="'+esc(i.id)+'" aria-label="Убрать из корзины">×</button></div>'}).join("")+
