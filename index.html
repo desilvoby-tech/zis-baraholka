@@ -2237,6 +2237,8 @@ function wire(){
   attachSuggest($("#q"),abistoSuggest,abistoPick);
   {const u=new URLSearchParams(location.search).get("q");if(u){S.q=u.slice(0,100);$("#q").value=S.q}}
   $("#searchForm").addEventListener("submit",e=>{e.preventDefault();S.q=$("#q").value.trim();S.region=$("#regionTop").value;S.city="";S.user="";goHome()});
+  /* 02.12.2026: логотип — всегда на главную, со сбросом поиска и фильтров */
+  document.addEventListener("click",e=>{const lg=e.target.closest&&e.target.closest("a.logo");if(!lg)return;e.preventDefault();e.stopPropagation();toggleMega(false);const r=S.region,c=S.city;S={...freshFilters(),region:r,city:c};const q=$("#q");if(q)q.value="";if(location.hash&&location.hash!=="#")location.hash="#";else goHome();scrollTo({top:0,behavior:"smooth"})},true);
   $("#catRow").addEventListener("click",e=>{const all=e.target.closest(".allcats");const b=e.target.closest("[data-cat]");if(!all&&!b)return;e.preventDefault();e.stopPropagation();openMega(all?null:b.dataset.cat)});
   document.addEventListener("click",e=>{
     const t=e.target;
