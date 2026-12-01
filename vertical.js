@@ -1,6 +1,6 @@
 /* vertical.js (02.12.2026): отдельные разделы «как на Куфаре» — Недвижимость, Авто, Услуги.
-   На поддоменах re.abisto.by, auto.abisto.by, uslugi.abisto.by главная — своя страница раздела.
-   На abisto.by те же страницы открываются по адресам #re, #auto, #uslugi (пока поддомены не подключены).
+   Адреса: abisto.by/nedvizhimost, abisto.by/avto, abisto.by/uslugi (страницы-обёртки грузят тот же сайт).
+   Старые адреса #re, #auto, #uslugi перенаправляются туда.
    Поиск с этих страниц ведёт в обычную выдачу Абисто с фильтрами раздела. Отключить — удалить блок vertical в config.js. */
 (function(){
   if(window.__vert)return;window.__vert=1;
@@ -10,12 +10,14 @@
     uslugi:{cat:"services",name:"Услуги",host:"uslugi"}
   };
   var CFGV=(window.ZIS_CONFIG||{});
-  var sub=location.hostname.split(".")[0];
-  var HOSTV=VERTS[sub]&&/abisto\.by$/.test(location.hostname)?sub:"";
+  /* 02.12.2026: без поддоменов — разделы по адресам abisto.by/nedvizhimost, /avto, /uslugi */
+  var PATHS={re:"/nedvizhimost",auto:"/avto",uslugi:"/uslugi"};
+  var pth=location.pathname.replace(/\.html$/,"").replace(/\/$/,"");
+  var HOSTV="";for(var k0 in PATHS)if(PATHS[k0]===pth)HOSTV=k0;
   var listMode=false;       /* true — показываем выдачу, а не страницу раздела */
   function E(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-  function urlOf(k){return CFGV.subdomains?"https://"+VERTS[k].host+".abisto.by/":(HOSTV?"https://abisto.by/#"+k:"#"+k)}
-  function mainUrl(){return HOSTV?"https://abisto.by/":"#"}
+  function urlOf(k){return PATHS[k]}
+  function mainUrl(){return "/"}
   function hashV(){var h=location.hash.replace(/^#/,"");return VERTS[h]?h:""}
   function curV(){return hashV()||HOSTV}
 
@@ -174,7 +176,7 @@
   /* главная страница: index.html спрашивает window.vertHome() перед обычной главной */
   window.vertHome=function(){
     var v=hashV();
-    if(v){show(v);return true}
+    if(v){location.replace(PATHS[v]);return true}
     if(HOSTV){try{if(!S.cat&&!listMode)S.cat=VERTS[HOSTV].cat}catch(e){}if(!listMode&&plainHome()){show(HOSTV);return true}}
     document.body.classList.remove("vert-page");markTop();return false};
   function init(){

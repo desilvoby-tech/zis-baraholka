@@ -6,8 +6,7 @@ window.ZIS_CONFIG = {
   ymapsKey: "6889835d-2217-41ce-aec5-e02413673925",   // ключ «JavaScript API и HTTP Геокодер» из developer.tech.yandex.ru — с ним карта объявлений станет Яндекс Картой
   google: true,
   yandex: true,   // включить после настройки функции oauth
-  mailru: true,
-  subdomains: false   // true — после подключения re.abisto.by, auto.abisto.by, uslugi.abisto.by (tools/subdomains.sh)
+  mailru: true
 };
 
 /* addons (27.11.2026): крупные карточки + галерея. Чтобы отключить — удалить этот блок. */
