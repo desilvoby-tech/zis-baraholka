@@ -26,3 +26,6 @@ window.ZIS_CONFIG = {
 
 /* qa-fix (27.11.2026): замечания проверки. Чтобы отключить — удалить этот блок. */
 (function(){try{var l=document.createElement("link");l.rel="stylesheet";l.href="/qa-fix.css?v=1";document.head.appendChild(l);var s=document.createElement("script");s.src="/qa-fix.js?v=1";s.defer=true;document.head.appendChild(s)}catch(e){}})();
+
+/* combo (02.12.2026, как на desilvo.by): города и длинные списки — набор с подсказками, «Введите город». Чтобы отключить — удалить этот блок. */
+document.addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="/combo.js?v=1";document.head.appendChild(s)});

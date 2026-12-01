@@ -1,5 +1,5 @@
-/* Определение города посетителя (12.11.2026).
-   Только по кнопке: геолокация браузера (без внешних сервисов и передачи IP).
+/* Определение города посетителя (12.11.2026; 02.12.2026 — как на desilvo.by: GPS сразу при входе).
+   1) по IP через GeoJS (только страна BY), 2) по кнопке «Точнее» — геолокация браузера.
    Выбор хранится только в браузере (localStorage "geo_v1"). */
 (function(){
 var C=[["Минск",53.902,27.561,"Минск"],
@@ -194,7 +194,7 @@ function km(a,b,c,d){var r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;r
 /* Ближайший город. window.GEO_CITIES — список городов сайта (если у сайта свой короткий список),
    window.GEO_R — радиус, в котором предлагаем город (по умолчанию 15 км; дальше — только область). */
 function nearest(lat,lon){var L=window.GEO_CITIES,R=window.GEO_R||15,best=null,bd=1e9;for(var i=0;i<C.length;i++){if(L&&L.indexOf(C[i][0])<0)continue;var d=km(lat,lon,C[i][1],C[i][2]);if(d<bd){bd=d;best=C[i]}}
-  if(!best||bd>150)return null;return bd<=R?{city:best[0],region:best[3]}:{city:"",region:best[3]}}
+  if(!best||bd>150)return null;return bd<=R?{city:best[0],region:best[3],d:bd}:{city:"",region:best[3],d:bd}}
 var KEY="geo_v1";
 function get(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){return null}}
 function set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(_){}}
@@ -206,8 +206,13 @@ function ask(g,how){css();var o=document.querySelector(".geob");if(o)o.remove();
   d.querySelector(".n").onclick=function(){set({skip:1,ts:Date.now()});d.remove();if(window.GEO_OTHER)window.GEO_OTHER()};
   var p=d.querySelector(".p");if(p)p.onclick=function(){p.textContent="Определяем…";navigator.geolocation.getCurrentPosition(function(pos){var r=nearest(pos.coords.latitude,pos.coords.longitude);if(r)ask(r,"gps");else{p.textContent="Не получилось"}},function(){p.textContent="Нет доступа"},{timeout:10000,maximumAge:600000})};
   document.body.appendChild(d)}
-window.GEO={get:get,set:function(region,city){set({region:region||"",city:city||"",ts:Date.now()})},nearest:nearest,
+window.GEO={cities:C.map(function(x){return x[0]}),get:get,set:function(region,city){set({region:region||"",city:city||"",ts:Date.now()})},nearest:nearest,
   start:function(){var s=get();if(s){if(!s.skip&&window.GEO_APPLY&&window.GEO_SILENT)window.GEO_SILENT(s);return}
-    },
+    /* 01.12.2026: при входе — геолокация телефона/браузера. Рядом с городом (до 15 км) — ставим сразу;
+       дальше — спрашиваем «Ваш город — X?»; не определили — город не подставляем, в полях подсказка «Введите город». */
+    if(!navigator.geolocation)return;
+    navigator.geolocation.getCurrentPosition(function(pos){var r=nearest(pos.coords.latitude,pos.coords.longitude);if(!r||!(r.city||r.region))return;
+      if(r.city&&r.d<=15){set({city:r.city,region:r.region,ts:Date.now(),gps:1});if(window.GEO_APPLY)window.GEO_APPLY(r);}else ask(r,"gps");},
+      function(){},{timeout:12000,maximumAge:3600000});},
   locate:function(){if(!navigator.geolocation){alert("Геолокация недоступна в этом браузере. Выберите регион вручную.");return}navigator.geolocation.getCurrentPosition(function(pos){var r=nearest(pos.coords.latitude,pos.coords.longitude);if(r)ask(r,"gps");else alert("Не удалось определить город в Беларуси. Выберите регион вручную.")},function(){alert("Нет доступа к геолокации. Выберите регион вручную.")},{timeout:10000,maximumAge:600000})}};
 })();
