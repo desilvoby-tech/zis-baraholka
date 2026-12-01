@@ -681,6 +681,14 @@ header .search{overflow:visible}
 .mg-g li a{color:#3a4250;text-decoration:none;font-size:14px}
 .mg-t:hover,.mg-g li a:hover{color:var(--accent);text-decoration:underline}
 @media(max-width:720px){.mg-cols{columns:1}.mg-g{border-bottom:1px solid var(--line);padding:10px 0;margin:0}.mg-g li{padding:6px 0}}
+/* нижнее меню ровно: 5 одинаковых колонок, подписи не вылезают (02.12.2026) */
+@media(max-width:860px){
+  nav.bottomnav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;padding-left:2px!important;padding-right:2px!important;gap:0!important}
+  nav.bottomnav a{min-width:0!important;padding:4px 0!important;gap:3px!important;justify-content:flex-start;align-items:center;text-align:center}
+  nav.bottomnav a svg{width:24px!important;height:24px!important;flex:none;display:block;margin:0 auto}
+  nav.bottomnav a{font-size:11px!important;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  nav.bottomnav .dot{right:calc(50% - 20px)!important}
+}
 </style>
 </head>
 <body>
