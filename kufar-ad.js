@@ -116,7 +116,7 @@
     var mine=!document.getElementById("writeSeller")&&!!document.getElementById("mDel");
     var w=mk("div","kdl");
     var label="Купить с доставкой от "+money(p)+" ƃ";
-    if(!mine){var b=mk("button","kdl-buy",esc(label));b.type="button";b.onclick=function(){order(a,p)};w.appendChild(b)}
+    if(!mine){var b=mk("button","kdl-buy",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M1 5h13v11H1z"/><path d="M14 9h4l4 4v3h-8z"/><circle cx="5.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>'+esc(label));b.type="button";b.onclick=function(){order(a,p)};w.appendChild(b)}
     else w.appendChild(mk("div","kdl-own","Так покупатели видят доставку: «"+esc(label)+"»"));
     if(!mine){var cb=mk("button","kdl-cart","");cb.type="button";
       var cs=function(){var on=inCart(a.id);cb.innerHTML=CART+"<span>"+(on?"В корзине — открыть":"В корзину")+"</span>";cb.setAttribute("aria-pressed",on?"true":"false")};cs();

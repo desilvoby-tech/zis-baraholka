@@ -702,6 +702,9 @@ header .search{overflow:visible}
 /* значок «Все» — как средняя картинка других плиток (02.12.2026) */
 .cat-row .cat.allcats .ic svg,.cat.allcats .ic svg{width:64px!important;height:64px!important;stroke-width:1.6}
 @media(max-width:640px){.cat-row .cat.allcats .ic svg,.cat.allcats .ic svg{width:56px!important;height:56px!important}}
+/* машинка «есть доставка» на фото карточки */
+.card .ph{position:relative}
+.card .dlv-b{position:absolute;left:8px;bottom:8px;z-index:2;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.95);color:#00A0D6;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 </style>
 </head>
 <body>
@@ -753,7 +756,7 @@ header .search{overflow:visible}
 <div class="toast" id="toast" hidden></div>
 
 <script src="/supabase-2.118.0.js"></script>
-<script src="config.js?v=6"></script>
+<script src="config.js?v=7"></script>
 <script src="/geo.js?v=3"></script>
 <script>
 "use strict";
@@ -1136,12 +1139,14 @@ function catPh(cat,big){
   const i=Math.max(0,CATS.findIndex(c=>c.id===cat)), [bg,fg]=CAT_TINT[i%CAT_TINT.length].split(":"), c=CAT[cat];
   return `<div class="catph${big?" big":""}" style="--ph-bg:${bg};--ph-fg:${fg}">${c?(catArt(cat)||c.ic):NOPH}<span>${c?esc(c.name):"Без фото"}</span></div>`;
 }
+/* 02.12.2026: значок машинки, если продавец отправляет доставкой */
+const TRUCK='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 5h13v11H1z"/><path d="M14 9h4l4 4v3h-8z"/><circle cx="5.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>';
 function card(a){
   adCache.set(a.id,a);
   const n=(a.photos||[]).length;
   const tags=(PROMO.top.has(a.id)?'<span class="tag top">Топ</span>':"")+(a.is_demo?'<span class="tag demo">Пример объявления</span>':"")+(a.status==="sold"?'<span class="tag sold">Продано</span>':"")+(a.haggle&&a.price_type==="fixed"?'<span class="tag">Торг</span>':"")+(a.cond==="new"&&hasCond(a.cat)?'<span class="tag">Новое</span>':"");
   return `<a class="card${a.status==="sold"?" is-sold":""}${PROMO.hl.has(a.id)?" is-hl":""}" href="#ad/${a.id}">
-    <div class="ph">${n?"":catPh(a.cat)}${n?`<img alt="${esc(a.title||"")}" loading="lazy" src="${esc(photoUrl(a.photos[0],true))}">`:""}${n>1?`<span class="np">${n} фото</span>`:""}
+    <div class="ph">${n?"":catPh(a.cat)}${n?`<img alt="${esc(a.title||"")}" loading="lazy" src="${esc(photoUrl(a.photos[0],true))}">`:""}${n>1?`<span class="np">${n} фото</span>`:""}${a.attrs&&a.attrs.delivery?`<span class="dlv-b" title="Есть доставка" aria-label="Есть доставка">${TRUCK}</span>`:""}
       <button type="button" class="fav" data-fav="${a.id}" aria-pressed="${favs.has(a.id)}" aria-label="В избранное">${HEART}</button></div>
     <div class="cbody">${fmtPrice(a)}<div class="ctitle">${esc(a.title)}</div>${tags?`<div class="tags">${tags}</div>`:""}
       <div class="meta"><span>${esc(a.city)}${distOf(a)?", "+esc(distOf(a)):""}</span><span>${esc(fmtDate(a.bumped_at))}</span></div></div></a>`;
