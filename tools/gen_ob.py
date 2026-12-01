@@ -69,6 +69,11 @@ def page(a, cmap, siblings, photo_base):
     pr_seo = (" — %s руб." % ("{:g}".format(float(a["price"])))) if (a.get("price") is not None and a.get("price_type") == "fixed") else ""
     has_city = city.lower()[:max(4, len(city) - 1)] in a["title"].lower()
     title = "%s%s%s | Абисто" % (a["title"], pr_seo, "" if has_city else ", " + city)
+    _d = a.get("descr") or ""
+    _m = re.search(r"\s*(Объявление|Анкета|Отзывы?)\s+перенесен[аоы]?\s+с\s+([^\s:]+)[^\n]*$", _d, re.I)
+    moved_note = ("Перенесено с %s с согласия продавца." % _m.group(2).rstrip(".,")) if _m else ""
+    if _m: a = dict(a, descr=_d[:_m.start()].rstrip())
+    moved_html = ('<p style="font-size:11px;color:#A3A9B4">' + E(moved_note) + "</p>") if moved_note else ""
     descr_raw = re.sub(r"\s+", " ", a.get("descr") or "").strip()
     meta_d = ("%s%s. %s%s. %s" % (a["title"], pr_seo, (sub + ", ") if sub else "", city, descr_raw))[:158]
     photos = [p for p in (a.get("photos") or []) if isinstance(p, str)][:10]
@@ -123,7 +128,7 @@ def page(a, cmap, siblings, photo_base):
 <h1>{E(a["title"])}</h1>
 <div class="ob"><div>
 {('<div class="gal">' + gal + '</div>') if gal else ''}
-<h2>Описание</h2><p class="ds">{descr_html}</p>
+<h2>Описание</h2><p class="ds">{descr_html}</p>{moved_html}
 </div><aside class="box"><p class="pr">{E(pr)}</p><dl class="facts">{"".join("<dt>%s</dt><dd>%s</dd>" % (E(k), E(v)) for k, v in facts)}</dl>
 <p><a class="btn" href="/#ad/{a["id"]}">Написать продавцу</a><a class="btn sec" href="/#ad/{a["id"]}">Показать телефон</a></p></aside></div>
 {('<h2>Похожие объявления' + (' — ' + E(sub) if sub else '') + '</h2><div class="ads">' + sib + '</div>') if sib else ''}

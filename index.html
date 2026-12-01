@@ -705,6 +705,7 @@ header .search{overflow:visible}
 /* машинка «есть доставка» на фото карточки */
 .card .ph{position:relative}
 .card .dlv-b{position:absolute;left:8px;bottom:8px;z-index:2;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.95);color:#00A0D6;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.ext-note{margin:14px 0 0;font-size:11px;line-height:1.4;color:#A3A9B4;opacity:.85}
 </style>
 </head>
 <body>
@@ -1322,10 +1323,14 @@ const LEGAL_PRIVACY=`<h1>Политика обработки персональ�
 <p>Мы можем обновлять эту политику. Новая редакция действует с момента публикации на этой странице.</p>`;
 const tgLinked=()=>!!(me&&(me.notify_chat_id||me.tg_chat_id));
 function extSummary(x){if(!x||typeof x!=="object")return "";const src=esc(x.source||"Kufar"),r=+x.rating,n=+x.reviews_count,d=+x.deals;
-  const parts=[];if(r)parts.push(stars(r)+" <strong>"+r.toFixed(1)+"</strong>");if(n)parts.push(n+" "+plural(n,["отзыв","отзыва","отзывов"]));if(d)parts.push(d+" "+plural(d,["сделка","сделки","сделок"]));if(x.since)parts.push("на "+src+" с "+esc(String(x.since)));
-  return parts.length?`<div class="note extsum">Рейтинг на ${src}: ${parts.join(" · ")}</div>`:""}
+  const parts=[];if(r)parts.push(stars(r)+" <strong>"+r.toFixed(1)+"</strong>");if(n)parts.push(n+" "+plural(n,["отзыв","отзыва","отзывов"]));if(d)parts.push(d+" "+plural(d,["сделка","сделки","сделок"]));void src;
+  return parts.length?`<div class="note extsum">${parts.join(" · ")}</div>`:""}
+/* 02.12.2026: как на desilvo — откуда перенесено, пишем мелко и незаметно внизу страницы */
+/* «Объявление перенесено с … с согласия продавца: ссылка» — убираем из описания, показываем мелко под ним */
+const splitMoved=t=>{t=String(t||"");const m=t.match(/\s*(Объявление|Анкета|Отзывы?)\s+перенесен[аоы]?\s+с\s+([^\s:]+)[^\n]*$/i);if(!m)return [t.trim(),""];return [t.slice(0,m.index).trim(),"Перенесено с "+m[2].replace(/[.,]$/,"")+" с согласия продавца."]};
+const extNote=x=>x&&(x.rating||x.reviews_count||(Array.isArray(x.reviews)&&x.reviews.length))?`<p class="ext-note">Часть рейтинга и отзывов перенесена с ${esc(x.source||"Kufar")} с согласия продавца.</p>`:"";
 function extReviews(x){const L=x&&Array.isArray(x.reviews)?x.reviews.filter(r=>r&&(r.text||r.rating)).slice(0,30):[];if(!L.length)return "";
-  return `<div class="box" style="margin-top:16px"><h2 class="sub2">Отзывы с ${esc(x.source||"Kufar")} <span class="note">перенесены с согласия продавца</span></h2>${L.map(r=>`<div class="review"><div style="display:flex;gap:8px;align-items:center"><strong>${esc(r.author||"Покупатель")}</strong>${r.rating?stars(+r.rating):""}<span class="note">${esc(r.date||"")}</span></div>${r.text?`<p style="margin:4px 0 0">${esc(r.text)}</p>`:""}</div>`).join("")}</div>`}
+  return `<div class="box" style="margin-top:16px"><h2 class="sub2">Отзывы покупателей</h2>${L.map(r=>`<div class="review"><div style="display:flex;gap:8px;align-items:center"><strong>${esc(r.author||"Покупатель")}</strong>${r.rating?stars(+r.rating):""}<span class="note">${esc(r.date||"")}</span></div>${r.text?`<p style="margin:4px 0 0">${esc(r.text)}</p>`:""}</div>`).join("")}</div>`}
 function loginMethod(){const e=(user&&user.email)||"",ids=((user&&user.identities)||[]).map(i=>i.provider),um=(user&&user.user_metadata)||{};
   if(/@telegram\.abisto\.by$/.test(e))return "Telegram"+(um.tg_username?" (@"+esc(um.tg_username)+")":"");
   if(ids.includes("google"))return "Google ("+esc(e)+")";
@@ -1550,7 +1555,7 @@ async function renderAd(id,fresh){
       <div class="gal"><div class="main">${photos.length?`<img id="mMain" alt="${esc(a.title)}" src="${esc(photoUrl(photos[0]))}">`:catPh(a.cat,true)}</div>
         ${photos.length>1?`<div class="thumbs">${photos.map((p,i)=>`<button data-th="${i}" aria-current="${i===0}" aria-label="Фото ${i+1}"><img alt="" loading="lazy" src="${esc(photoUrl(p,true))}"></button>`).join("")}</div>`:""}</div>
       ${attrs?`<div class="box"><h2 class="sub2">Характеристики</h2><dl class="attrs">${attrs}</dl></div>`:""}
-      <div class="box"><h2 class="sub2">Описание</h2><div class="desc">${a.descr?esc(a.descr):'<span class="note">Продавец не добавил описание.</span>'}</div>
+      <div class="box"><h2 class="sub2">Описание</h2>${(()=>{const [dt,mv]=splitMoved(a.descr);return `<div class="desc">${dt?esc(dt):'<span class="note">Продавец не добавил описание.</span>'}</div>${mv?`<p class="ext-note">${esc(mv)}</p>`:""}`})()}
         <dl class="kv">${hasCond(a.cat)?`<dt>Состояние</dt><dd>${a.cond==="new"?"Новое":"Б/у"}</dd>`:""}<dt>Где</dt><dd>${esc(whereOf(a))}</dd><dt>Размещено</dt><dd>${esc(fmtDate(a.created_at))}${a.bumped_at!==a.created_at?` · поднято ${esc(fmtDate(a.bumped_at))}`:""}</dd><dt>Просмотры</dt><dd>${a.views}</dd><dt>Номер</dt><dd>${a.id}</dd></dl></div>
       <div class="box" id="adReviews" hidden></div>
       <div id="similar"></div>
@@ -1776,7 +1781,7 @@ async function renderMy(){
     <div class="tabs" id="cabTabs"></div>
     <div class="bulk" id="bulkBar" hidden></div>
     <div id="myList">${loadingBlock()}</div></div>`;
-  sb.from("profiles").select("ext").eq("id",user.id).maybeSingle().then(({data})=>{const el=$("#acctExt");if(el&&data&&data.ext)el.innerHTML='<div class="acct-row"><span style="color:#1a7f37;font-weight:700">✓</span> <span>Перенесено с '+esc(data.ext.source||"Kufar")+':</span></div>'+extSummary(data.ext)},()=>{});
+  sb.from("profiles").select("ext").eq("id",user.id).maybeSingle().then(({data})=>{const el=$("#acctExt");if(el&&data&&data.ext)el.innerHTML=extSummary(data.ext)+extNote(data.ext)},()=>{});
   const since=new Date(Date.now()-(myRange-1)*864e5).toISOString().slice(0,10);
   const [{data:all,error},{data:stats},{data:fc}]=await Promise.all([
     sb.from("ads").select("*").eq("user_id",user.id).order("bumped_at",{ascending:false}),
@@ -1979,7 +1984,7 @@ async function renderUser(uid){
         <div class="err" id="revErr" hidden></div><div class="actions"><button class="btn" type="submit">${mineRev?"Сохранить отзыв":"Опубликовать отзыв"}</button></div>
         <p class="note">Отзыв можно оставить после переписки с продавцом на сайте.</p></form>`:""}
       ${revs.length?revs.map(x=>{const au=authors[x.author_id]||{name:"Пользователь"};return `<div class="review"><div style="display:flex;gap:8px;align-items:center">${avatarHtml(au,"sm")}<strong>${esc(au.name)}</strong>${stars(x.rating)}<span class="note">${esc(fmtDate(x.created_at))}</span>${isAdmin||(user&&x.author_id===user.id)?`<button class="link danger-link" data-revdel="${x.id}">удалить</button>`:""}</div>${x.body?`<div class="qt">${esc(x.body)}</div>`:""}</div>`}).join(""):'<p class="note">Отзывов пока нет.</p>'}
-    </div></div>`;
+    </div>${extNote(ext)}</div>`;
   view().onclick=async e=>{
     const st=e.target.closest("[data-star]"); if(st){pickRating=+st.dataset.star;view().querySelectorAll("[data-star]").forEach(b=>b.classList.toggle("on",+b.dataset.star<=pickRating));return}
     const sel=e.target.closest("[data-seller]"); if(sel){S=freshFilters();S.user=sel.dataset.seller;goHome()}
