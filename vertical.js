@@ -90,6 +90,7 @@
   /* ---------- АВТО ---------- */
   var AU={brand:"",max:"",yfrom:"",mmax:"",fuel:"",vol:"",gear:"",body:"",drive:"",city:""};
   var AUTO_TILES=["Легковые авто","Запчасти","Услуги для авто","Грузовики и автобусы","Мототехника","Сельхозтехника","Спецтехника","Прицепы","Водный транспорт","Аксессуары","Шины, диски","Инструмент, оборудование","Автохимия и автомасла"];
+  var AUTO_IMG={"Легковые авто":"legkovye","Запчасти":"zapchasti","Услуги для авто":"uslugi","Грузовики и автобусы":"gruzoviki","Мототехника":"moto","Сельхозтехника":"selhoz","Спецтехника":"spec","Прицепы":"pricepy","Водный транспорт":"vodnyy","Аксессуары":"aksessuary","Шины, диски":"shiny","Инструмент, оборудование":"instrument","Автохимия и автомасла":"avtohimiya"};
   var AUTO_IC={"Легковые авто":'<path d="M5 16l1.5-5h11L19 16"/><rect x="3" y="16" width="18" height="3" rx="1"/><circle cx="7" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
     "Запчасти":'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
     "Услуги для авто":'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
@@ -127,7 +128,7 @@
      +'<label class="vf"><select id="auCity" aria-label="Город">'+cityOpts(AU.city)+'</select></label>'
      +'</div><div class="vrow2"><button type="button" class="vlink" id="auMore">Больше фильтров</button><button type="button" class="vlink" id="auReset">Сбросить фильтры ×</button><span style="flex:1"></span><button type="button" class="vbtn" id="auGo">Показать</button></div></div></section>'
      +'<section class="vsec"><h2>Свежие объявления</h2><div id="vFresh">'+loadingBlock()+'</div></section></div>';
-    function tile(x){return '<a href="#" class="vtile" data-ausub="'+E(x)+'"><span>'+E(x)+'</span>'+(AUTO_IC[x]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+AUTO_IC[x]+'</svg>':"")+'</a>'}
+    function tile(x){var im=AUTO_IMG[x];return '<a href="#" class="vtile" data-ausub="'+E(x)+'"><span>'+E(x)+'</span>'+(im?'<img src="/img/auto/'+im+'.webp?v=1" alt="" loading="lazy" width="256" height="256">':(AUTO_IC[x]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+AUTO_IC[x]+'</svg>':""))+'</a>'}
     function sel(id,k,list,ph,v){return '<label class="vf"><select id="'+id+'" data-auk="'+k+'" data-nocombo aria-label="'+E(ph)+'">'+opts(list,ph,v)+'</select></label>'}
     var upd=function(){count(auState(),$("#auGo"))};upd();
     view().querySelectorAll("[data-auk]").forEach(function(s){s.onchange=function(){AU[s.dataset.auk]=s.value;upd()}});

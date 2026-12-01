@@ -77,3 +77,6 @@ body.vert-page #catsBar{display:none!important}
   .vsvbox{flex-direction:column}.vsvf{border-right:0;border-bottom:1px solid #ECEFF3;padding:8px 10px}.vsvbox .vbtn{margin:8px 0 0;justify-content:center}
   .vsvtiles{grid-template-columns:repeat(2,1fr)}
 }
+.vtile img{align-self:flex-end;width:84px;height:84px;object-fit:contain;margin:-4px -4px -6px 0}
+.vtiles5 .vtile img{width:118px;height:118px}
+@media(max-width:640px){.vtiles5,.vtiles8{grid-template-columns:repeat(3,1fr)}.vtile{min-height:0!important;padding:8px 6px;align-items:center;justify-content:flex-start;flex-direction:column-reverse;gap:6px;background:none;text-align:center;font-weight:500;font-size:12.5px!important}.vtile img,.vtiles5 .vtile img{width:96px;height:96px;margin:0;align-self:center}.vtiles8{margin-top:0}}
