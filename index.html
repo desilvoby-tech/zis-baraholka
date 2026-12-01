@@ -768,6 +768,10 @@ header .search{overflow:visible}
 .kp-edit .field{margin-bottom:9px}.kp-edit .field label{font-size:13px}.kp-edit .inp{padding:9px 12px;font-size:15px;border-radius:8px}
 .kp-lnk{font-size:14px}.kp-save .btn{padding:11px;font-size:15px;border-radius:10px}
 .kp-band{height:8px}
+/* цены в одной линии во всех карточках ряда: название всегда занимает 2 строки (02.12.2026) */
+.grid:not(.list) .card .ctitle,.grid:not(.list) .card .av-t .ctitle{min-height:2.56em!important}
+/* плитки категорий: прокрутка мышью в стороны */
+.cat-scroll.drag{cursor:grabbing;user-select:none}.cat-scroll.drag *{pointer-events:none}
 </style>
 </head>
 <body>
@@ -2373,6 +2377,15 @@ function wire(){
   $("#searchForm").addEventListener("submit",e=>{e.preventDefault();S.q=$("#q").value.trim();S.region=$("#regionTop").value;S.city="";S.user="";goHome()});
   /* 02.12.2026: логотип — всегда на главную, со сбросом поиска и фильтров */
   document.addEventListener("click",e=>{const lg=e.target.closest&&e.target.closest("a.logo");if(!lg)return;e.preventDefault();e.stopPropagation();toggleMega(false);const r=S.region,c=S.city;S={...freshFilters(),region:r,city:c};const q=$("#q");if(q)q.value="";if(location.hash&&location.hash!=="#")location.hash="#";else goHome();scrollTo({top:0,behavior:"smooth"})},true);
+  /* 02.12.2026: плитки категорий на компьютере — колесо мыши и перетаскивание листают в стороны */
+  {const sc=document.querySelector("#catsBar .cat-scroll");if(sc){
+    sc.addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&sc.scrollWidth>sc.clientWidth){const max=sc.scrollWidth-sc.clientWidth;if((e.deltaY<0&&sc.scrollLeft>0)||(e.deltaY>0&&sc.scrollLeft<max)){e.preventDefault();sc.scrollLeft+=e.deltaY}}},{passive:false});
+    let dx=0,sl=0,down=false,moved=false;
+    sc.addEventListener("mousedown",e=>{if(e.button)return;down=true;moved=false;dx=e.pageX;sl=sc.scrollLeft});
+    addEventListener("mousemove",e=>{if(!down)return;const d=e.pageX-dx;if(Math.abs(d)>5){moved=true;sc.classList.add("drag")}if(moved){sc.scrollLeft=sl-d}});
+    addEventListener("mouseup",()=>{if(!down)return;down=false;setTimeout(()=>sc.classList.remove("drag"),0)});
+    sc.addEventListener("click",e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
+    sc.addEventListener("dragstart",e=>e.preventDefault());}}
   $("#catRow").addEventListener("click",e=>{const all=e.target.closest(".allcats");const b=e.target.closest("[data-cat]");if(!all&&!b)return;e.preventDefault();e.stopPropagation();openMega(all?null:b.dataset.cat)});
   document.addEventListener("click",e=>{
     const t=e.target;
