@@ -93,6 +93,13 @@
     "Услуги для авто":'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
     "Грузовики и автобусы":'<rect x="2" y="6" width="12" height="10"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
     "Мототехника":'<circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M5 17l4-7h5l3 7M12 10l2-4h3"/>',
+    "Сельхозтехника":'<circle cx="7" cy="16" r="4"/><circle cx="18" cy="17" r="3"/><path d="M7 12V6h6l2 6M11 6v6M15 12h5v5"/>',
+    "Спецтехника":'<path d="M3 17h11v-5H8l-2 5"/><circle cx="6" cy="19" r="1.5"/><circle cx="12" cy="19" r="1.5"/><path d="M14 13l5-6 2 2-4 6"/><path d="M19 7l2-2"/>',
+    "Прицепы":'<rect x="3" y="7" width="13" height="8" rx="1"/><circle cx="9" cy="18" r="2"/><path d="M16 13h5"/>',
+    "Водный транспорт":'<path d="M3 15h18l-3 4H6z"/><path d="M12 15V4l6 8h-6"/><path d="M2 21c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1 2-1 4-1"/>',
+    "Аксессуары":'<rect x="5" y="4" width="14" height="10" rx="2"/><path d="M12 14v3M8 20h8"/>',
+    "Инструмент, оборудование":'<path d="M3 21l6-6M14 4l6 6-3 3-6-6zM9 15l-3-3 5-5 3 3"/>',
+    "Автохимия и автомасла":'<path d="M8 3h5v3h3l3 3v12H6V9l2-2z"/><path d="M10 13h6"/>',
     "Шины, диски":'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'};
   function auState(){var st=freshFilters();st.cat="auto";st.sub="Легковые авто";var eq={};["brand","fuel","gear","body","drive"].forEach(function(k){if(AU[k])eq[k]=AU[k]});st.eq=eq;
     if(AU.max)st.max=AU.max;if(AU.yfrom)st.nmin={year:AU.yfrom};if(AU.mmax)st.nmax={mileage:AU.mmax};if(AU.vol){st.nmin=Object.assign(st.nmin||{},{volume:AU.vol})}setCity(st,AU.city);return st}
@@ -102,7 +109,7 @@
     var POP=["Audi","BMW","Chevrolet","Citroen","Fiat","Ford","Geely","Hyundai","Kia","Lada (ВАЗ)","Mazda","Mercedes-Benz","Nissan","Opel","Peugeot","Renault","Skoda","Toyota","Volkswagen","Volvo"];
     view().innerHTML='<div class="vpage vauto">'
      +'<div class="vsubnav">'+AUTO_TILES.map(function(x){return '<a href="#" data-ausub="'+E(x)+'">'+E(x)+'</a>'}).join("")+'</div>'
-     +'<section class="vtiles">'+AUTO_TILES.map(function(x,i){return '<a href="#" class="vtile'+(i<5?" big":"")+'" data-ausub="'+E(x)+'"><span>'+E(x)+'</span>'+(AUTO_IC[x]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+AUTO_IC[x]+'</svg>':"")+'</a>'}).join("")+'</section>'
+     +'<section class="vtiles5">'+AUTO_TILES.slice(0,5).map(tile).join("")+'</section><section class="vtiles8">'+AUTO_TILES.slice(5).map(tile).join("")+'</section>'
      +'<section class="vsec"><h2>Популярные марки авто</h2><div class="vbrands">'+POP.map(function(b){return '<a href="#" data-aubrand="'+E(b)+'">'+E(b)+' <span class="cnt" data-bcnt="'+E(b)+'"></span></a>'}).join("")+'</div></section>'
      +'<section class="vsec"><h2>Поиск авто</h2><div class="vsearch">'
      +'<div class="vgrid">'
@@ -118,6 +125,7 @@
      +'<label class="vf"><select id="auCity" aria-label="Город">'+cityOpts(AU.city)+'</select></label>'
      +'</div><div class="vrow2"><button type="button" class="vlink" id="auMore">Больше фильтров</button><button type="button" class="vlink" id="auReset">Сбросить фильтры ×</button><span style="flex:1"></span><button type="button" class="vbtn" id="auGo">Показать</button></div></div></section>'
      +'<section class="vsec"><h2>Свежие объявления</h2><div id="vFresh">'+loadingBlock()+'</div></section></div>';
+    function tile(x){return '<a href="#" class="vtile" data-ausub="'+E(x)+'"><span>'+E(x)+'</span>'+(AUTO_IC[x]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+AUTO_IC[x]+'</svg>':"")+'</a>'}
     function sel(id,k,list,ph,v){return '<label class="vf"><select id="'+id+'" data-auk="'+k+'" data-nocombo aria-label="'+E(ph)+'">'+opts(list,ph,v)+'</select></label>'}
     var upd=function(){count(auState(),$("#auGo"))};upd();
     view().querySelectorAll("[data-auk]").forEach(function(s){s.onchange=function(){AU[s.dataset.auk]=s.value;upd()}});
