@@ -689,6 +689,11 @@ header .search{overflow:visible}
   nav.bottomnav a{font-size:11px!important;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   nav.bottomnav .dot{right:calc(50% - 20px)!important}
 }
+/* меню категорий: правая и левая части прокручиваются (02.12.2026) */
+@media(min-width:721px){
+  #mega .mega-in{grid-template-rows:minmax(0,1fr)!important;max-height:calc(100vh - var(--mtop,110px) - 8px)!important}
+  #mega .mega-l,#mega .mega-r{min-height:0!important;max-height:calc(100vh - var(--mtop,110px) - 8px)!important;overflow-y:auto!important;overscroll-behavior:contain}
+}
 </style>
 </head>
 <body>
@@ -1196,7 +1201,7 @@ function renderMega(){
 function toggleMega(open){
   const m=$("#mega"), b=$("#catBtn"); if(!m) return;
   open=open==null?m.hidden:open;
-  if(open){m.style.top=Math.max(0,document.querySelector("header").getBoundingClientRect().bottom)+"px";m.classList.remove("sub");megaCat=megaCat||S.cat||CATS[0].id;renderMega()}
+  if(open){m.style.top=Math.max(0,document.querySelector("header").getBoundingClientRect().bottom)+"px";m.style.setProperty("--mtop",m.style.top);m.classList.remove("sub");megaCat=megaCat||S.cat||CATS[0].id;renderMega()}
   m.hidden=!open; b.setAttribute("aria-expanded",String(open)); b.classList.toggle("on",open);
   document.body.classList.toggle("mega-open",open&&isNarrow());
 }
