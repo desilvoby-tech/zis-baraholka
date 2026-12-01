@@ -694,6 +694,11 @@ header .search{overflow:visible}
   #mega .mega-in{grid-template-rows:minmax(0,1fr)!important;max-height:calc(100vh - var(--mtop,110px) - 8px)!important}
   #mega .mega-l,#mega .mega-r{min-height:0!important;max-height:calc(100vh - var(--mtop,110px) - 8px)!important;overflow-y:auto!important;overscroll-behavior:contain}
 }
+/* крестик закрытия меню категорий (02.12.2026) */
+#mega .mega-in{position:relative}
+#mega .mega-x{position:absolute;top:8px;right:10px;z-index:3;width:40px;height:40px;border:0;border-radius:50%;background:#F1F3F6;color:#1F2430;font:300 30px/1 system-ui,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0 0 3px}
+#mega .mega-x:hover{background:#E4E8EE}
+@media(max-width:720px){#mega .mega-x{position:fixed;top:calc(var(--mtop,60px) + 8px);right:10px}}
 </style>
 </head>
 <body>
@@ -1189,12 +1194,12 @@ function megaRight(){
 }
 /* одинаковое открытие категорий отовсюду: кнопка «Категории», плитки на главной, «Все», страница #cats */
 function openMega(cat){
-  megaCat=cat||S.cat||megaCat||CATS[0].id;const keep=megaCat;toggleMega(true);megaCat=keep;renderMega();
+  megaCat=cat||CATS[0].id;const keep=megaCat;toggleMega(true);megaCat=keep;renderMega();
   const m=$("#mega");if(cat&&isNarrow()&&m){m.querySelector(".mega-in").classList.add("sub");m.classList.add("sub");m.scrollTop=0}
 }
 function renderMega(){
   if(!megaCat) megaCat=S.cat||CATS[0].id;
-  $("#mega").innerHTML=`<div class="wrap mega-in${isNarrow()&&$("#mega").classList.contains("sub")?" sub":""}">
+  $("#mega").innerHTML=`<div class="wrap mega-in${isNarrow()&&$("#mega").classList.contains("sub")?" sub":""}"><button type="button" class="mega-x" data-mclose aria-label="Закрыть категории">×</button>
     <ul class="mega-l">${CATS.map(c=>`<li><a href="#" data-mcat="${c.id}" class="${c.id===megaCat?"on":""}"><span class="ic">${catArt(c.id)||c.ic}</span><span class="nm">${esc(c.name)}</span><span class="arr" aria-hidden="true">›</span></a></li>`).join("")}</ul>
     <div class="mega-r" id="megaR">${megaRight()}</div></div>`;
 }
@@ -2224,13 +2229,14 @@ function wire(){
   attachSuggest($("#q"),abistoSuggest,abistoPick);
   {const u=new URLSearchParams(location.search).get("q");if(u){S.q=u.slice(0,100);$("#q").value=S.q}}
   $("#searchForm").addEventListener("submit",e=>{e.preventDefault();S.q=$("#q").value.trim();S.region=$("#regionTop").value;S.city="";S.user="";goHome()});
-  $("#catRow").addEventListener("click",e=>{const all=e.target.closest(".allcats");const b=e.target.closest("[data-cat]");if(!all&&!b)return;e.preventDefault();e.stopPropagation();openMega(all?(S.cat||CATS[0].id):b.dataset.cat)});
+  $("#catRow").addEventListener("click",e=>{const all=e.target.closest(".allcats");const b=e.target.closest("[data-cat]");if(!all&&!b)return;e.preventDefault();e.stopPropagation();openMega(all?null:b.dataset.cat)});
   document.addEventListener("click",e=>{
     const t=e.target;
     if(t.closest("#catBtn")){if($("#mega").hidden)megaCat=S.cat||megaCat;toggleMega();return}
     const m=$("#mega"); if(!m||m.hidden) return;
     const mc=t.closest("[data-mcat]");
     if(mc){e.preventDefault(); if(isNarrow()){pickMega(mc.dataset.mcat);m.querySelector(".mega-in").classList.add("sub");m.classList.add("sub");m.scrollTop=0}else{S=freshFilters();S.cat=mc.dataset.mcat;toggleMega(false);goHome()} return}
+    if(t.closest("[data-mclose]")){toggleMega(false);return}
     if(t.closest("[data-mback]")){m.querySelector(".mega-in").classList.remove("sub");m.classList.remove("sub");return}
     const mg=t.closest("[data-mgo]");
     if(mg){e.preventDefault();S=freshFilters();S.cat=mg.dataset.mgo;S.sub=mg.dataset.msub||"";if(mg.dataset.mkind)S.eq={kind:mg.dataset.mkind};toggleMega(false);goHome();return}
