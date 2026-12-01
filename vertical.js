@@ -1,0 +1,181 @@
+/* vertical.js (02.12.2026): отдельные разделы «как на Куфаре» — Недвижимость, Авто, Услуги.
+   На поддоменах re.abisto.by, auto.abisto.by, uslugi.abisto.by главная — своя страница раздела.
+   На abisto.by те же страницы открываются по адресам #re, #auto, #uslugi (пока поддомены не подключены).
+   Поиск с этих страниц ведёт в обычную выдачу Абисто с фильтрами раздела. Отключить — удалить блок vertical в config.js. */
+(function(){
+  if(window.__vert)return;window.__vert=1;
+  var VERTS={
+    re:{cat:"realty",name:"Недвижимость",host:"re"},
+    auto:{cat:"auto",name:"Авто",host:"auto"},
+    uslugi:{cat:"services",name:"Услуги",host:"uslugi"}
+  };
+  var CFGV=(window.ZIS_CONFIG||{});
+  var sub=location.hostname.split(".")[0];
+  var HOSTV=VERTS[sub]&&/abisto\.by$/.test(location.hostname)?sub:"";
+  var listMode=false;       /* true — показываем выдачу, а не страницу раздела */
+  function E(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function urlOf(k){return CFGV.subdomains?"https://"+VERTS[k].host+".abisto.by/":(HOSTV?"https://abisto.by/#"+k:"#"+k)}
+  function mainUrl(){return HOSTV?"https://abisto.by/":"#"}
+  function hashV(){var h=location.hash.replace(/^#/,"");return VERTS[h]?h:""}
+  function curV(){return hashV()||HOSTV}
+
+  /* ---------- верхняя полоса и логотип ---------- */
+  function topLinks(){
+    var nav=document.querySelector(".tb-links");if(!nav||nav.dataset.vt)return;nav.dataset.vt="1";
+    var map={realty:"re",auto:"auto",services:"uslugi"};
+    [].forEach.call(nav.querySelectorAll("a[data-topcat]"),function(a){var k=map[a.dataset.topcat];if(!k)return;a.removeAttribute("data-topcat");a.href=urlOf(k);a.dataset.vlink=k});
+    if(HOSTV){var m=document.createElement("a");m.href=mainUrl();m.textContent="Главная Абисто";m.style.fontWeight="700";nav.insertBefore(m,nav.firstChild)}
+  }
+  function markTop(){var v=curV();[].forEach.call(document.querySelectorAll("[data-vlink]"),function(a){a.classList.toggle("v-on",a.dataset.vlink===v)})}
+  function logoName(){
+    if(!HOSTV)return;var t=document.querySelector(".logo .logo-txt");if(!t||t.dataset.v)return;t.dataset.v="1";
+    t.innerHTML='Abisto <span class="v-name">'+E(VERTS[HOSTV].name)+'</span><small>'+(HOSTV==="re"?"Недвижимость по Беларуси":HOSTV==="auto"?"Авто по Беларуси":"Специалисты по Беларуси")+'</small>';
+  }
+
+  /* ---------- общие кусочки ---------- */
+  var IC={search:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    filt:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>'};
+  function cityOpts(sel){return typeof allCityOptions==="function"?allCityOptions(sel).replace("Введите город","Вся Беларусь"):'<option value="">Вся Беларусь</option>'}
+  function geoCity(){try{var g=GEO.get();return g&&!g.skip&&g.city?g.city:""}catch(e){return ""}}
+  function opts(list,ph,sel){return '<option value="">'+E(ph)+'</option>'+list.map(function(o){var v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return '<option value="'+E(v)+'"'+(String(v)===String(sel||"")?" selected":"")+'>'+E(l)+'</option>'}).join("")}
+  function fieldO(cat,k){var c=CAT[cat];var f=c&&c.fields.find(function(x){return x.k===k});return f&&f.o||[]}
+  function setCity(st,city){if(!city)return;st.city=city;st.region=regionOfCity(city)||"";if(st.region==="Минск")st.city="Минск"}
+  /* применить фильтры и перейти в выдачу */
+  function go(st){listMode=true;S=st;try{var q=$("#q");if(q)q.value=st.q||""}catch(e){}if(location.hash&&location.hash!=="#")location.hash="#";else goHome();scrollTo(0,0)}
+  var cntT=0;
+  function count(st,el){clearTimeout(cntT);cntT=setTimeout(async function(){try{var r=await search(st,0,1);if(el&&el.isConnected)el.textContent="Показать ("+(r.total||0).toLocaleString("ru")+")"}catch(e){}},250)}
+  async function fresh(cat,box,list){try{var r=await search(Object.assign(freshFilters(),{cat:cat}),0,12);if(!box.isConnected)return;box.innerHTML=r.items.length?grid(r.items,!!list):'<p class="note">Пока нет объявлений — подайте первое!</p>'}catch(e){box.innerHTML=""}}
+
+  /* ---------- НЕДВИЖИМОСТЬ ---------- */
+  var RE={deal:"Продажа",sub:"Квартиры",city:"",max:"",rooms:"",q:""};
+  function reState(){var st=freshFilters();st.cat="realty";st.sub=RE.sub||"";if(RE.deal)st.eq={deal:RE.deal};setCity(st,RE.city);if(RE.max)st.max=RE.max;
+    if(RE.rooms){if(RE.rooms==="5")st.nmin={rooms:"5"};else{st.nmin={rooms:RE.rooms};st.nmax={rooms:RE.rooms}}}st.q=RE.q||"";return st}
+  function renderRe(){
+    RE.city=RE.city||geoCity();
+    var subs=CAT.realty.subs.filter(function(x){return x!=="Новостройки"||RE.deal==="Продажа"});
+    view().innerHTML='<div class="vpage vre">'
+     +'<section class="vhero"><div class="vh-in"><h1>Абисто — недвижимость</h1><p class="vh-sub">Квартиры, дома и участки по всей Беларуси — от собственников и агентств</p>'
+     +'<div class="vtabs">'+[["Продажа","Купить"],["Долгосрочная аренда","Снять"],["Посуточно","Посуточно"]].map(function(t){return '<button type="button" data-redeal="'+E(t[0])+'" class="'+(RE.deal===t[0]?"on":"")+'">'+t[1]+'</button>'}).join("")+'</div>'
+     +'<div class="vbox"><div class="vrow">'
+     +'<label class="vf vf-city"><select id="reCity" aria-label="Город">'+cityOpts(RE.city)+'</select></label>'
+     +'<label class="vf"><select id="reSub" data-nocombo aria-label="Тип">'+opts(subs,"Любой тип",RE.sub)+'</select></label>'
+     +'<label class="vf"><select id="reMax" data-nocombo aria-label="Цена">'+opts(RE.deal==="Продажа"?[["50000","до 50 000 ƃ"],["100000","до 100 000 ƃ"],["150000","до 150 000 ƃ"],["200000","до 200 000 ƃ"],["300000","до 300 000 ƃ"],["500000","до 500 000 ƃ"]]:[["300","до 300 ƃ"],["600","до 600 ƃ"],["1000","до 1 000 ƃ"],["1500","до 1 500 ƃ"],["2500","до 2 500 ƃ"]],"Цена",RE.max)+'</select></label>'
+     +'<label class="vf"><select id="reRooms" data-nocombo aria-label="Комнат">'+opts([["1","1 комната"],["2","2 комнаты"],["3","3 комнаты"],["4","4 комнаты"],["5","5+ комнат"]],"Комнат",RE.rooms)+'</select></label>'
+     +'<label class="vf vf-q">'+IC.search+'<input id="reQ" placeholder="Район, улица, дом" value="'+E(RE.q)+'"></label>'
+     +'<button type="button" class="vbtn2" id="reFilt">'+IC.filt+' Фильтры</button></div>'
+     +'<div class="vrow2"><div class="vchips">'+["1-комнатные","2-комнатные","3-комнатные","Дома, коттеджи","Участки","Гаражи и стоянки"].map(function(x){return '<button type="button" data-rechip="'+E(x)+'">'+E(x)+'</button>'}).join("")+'</div><button type="button" class="vbtn" id="reGo">Показать</button></div></div>'
+     +'</div></section>'
+     +'<section class="vsec"><h2>Свежие объявления</h2><div id="vFresh">'+loadingBlock()+'</div></section>'
+     +'<section class="vsec vlinks"><h2>Недвижимость по городам</h2><div class="vcols">'
+     +[["Продажа","Купить квартиру"],["Долгосрочная аренда","Снять квартиру"],["Посуточно","Квартиры на сутки"]].map(function(d){return '<div><h3>'+d[1]+'</h3>'+["Минск","Гомель","Брест","Витебск","Гродно","Могилёв"].map(function(c){return '<a href="#" data-relink="'+E(d[0])+'|'+E(c)+'">'+d[1]+' в '+E(inCity(c))+'</a>'}).join("")+'</div>'}).join("")
+     +'</div></section></div>';
+    var upd=function(){count(reState(),$("#reGo"))};upd();
+    $("#reCity").onchange=function(e){RE.city=e.target.value;upd()};
+    $("#reSub").onchange=function(e){RE.sub=e.target.value;upd()};
+    $("#reMax").onchange=function(e){RE.max=e.target.value;upd()};
+    $("#reRooms").onchange=function(e){RE.rooms=e.target.value;upd()};
+    $("#reQ").oninput=function(e){RE.q=e.target.value;upd()};
+    $("#reQ").onkeydown=function(e){if(e.key==="Enter")go(reState())};
+    $("#reGo").onclick=function(){go(reState())};
+    $("#reFilt").onclick=function(){filtersOpen=true;go(reState())};
+    view().querySelectorAll("[data-redeal]").forEach(function(b){b.onclick=function(){RE.deal=b.dataset.redeal;RE.max="";if(RE.deal!=="Продажа"&&RE.sub==="Новостройки")RE.sub="Квартиры";renderRe()}});
+    view().querySelectorAll("[data-rechip]").forEach(function(b){b.onclick=function(){var x=b.dataset.rechip,m=x.match(/^(\d)-/);if(m){RE.sub="Квартиры";RE.rooms=m[1]}else{RE.sub=x;RE.rooms=""}go(reState())}});
+    view().querySelectorAll("[data-relink]").forEach(function(a){a.onclick=function(e){e.preventDefault();var p=a.dataset.relink.split("|");RE.deal=p[0];RE.sub="Квартиры";RE.city=p[1];RE.rooms="";RE.max="";go(reState())}});
+    fresh("realty",$("#vFresh"));
+  }
+  function inCity(c){return {"Минск":"Минске","Гомель":"Гомеле","Брест":"Бресте","Витебск":"Витебске","Гродно":"Гродно","Могилёв":"Могилёве"}[c]||c}
+
+  /* ---------- АВТО ---------- */
+  var AU={brand:"",max:"",yfrom:"",mmax:"",fuel:"",vol:"",gear:"",body:"",drive:"",city:""};
+  var AUTO_TILES=["Легковые авто","Запчасти","Услуги для авто","Грузовики и автобусы","Мототехника","Сельхозтехника","Спецтехника","Прицепы","Водный транспорт","Аксессуары","Шины, диски","Инструмент, оборудование","Автохимия и автомасла"];
+  var AUTO_IC={"Легковые авто":'<path d="M5 16l1.5-5h11L19 16"/><rect x="3" y="16" width="18" height="3" rx="1"/><circle cx="7" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+    "Запчасти":'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+    "Услуги для авто":'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+    "Грузовики и автобусы":'<rect x="2" y="6" width="12" height="10"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+    "Мототехника":'<circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M5 17l4-7h5l3 7M12 10l2-4h3"/>',
+    "Шины, диски":'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'};
+  function auState(){var st=freshFilters();st.cat="auto";st.sub="Легковые авто";var eq={};["brand","fuel","gear","body","drive"].forEach(function(k){if(AU[k])eq[k]=AU[k]});st.eq=eq;
+    if(AU.max)st.max=AU.max;if(AU.yfrom)st.nmin={year:AU.yfrom};if(AU.mmax)st.nmax={mileage:AU.mmax};if(AU.vol){st.nmin=Object.assign(st.nmin||{},{volume:AU.vol})}setCity(st,AU.city);return st}
+  function renderAuto(){
+    var years=[];for(var y=new Date().getFullYear();y>=1990;y--)years.push([String(y),"с "+y]);
+    var brands=fieldO("auto","brand").filter(function(b){return b!=="Другая"});
+    var POP=["Audi","BMW","Chevrolet","Citroen","Fiat","Ford","Geely","Hyundai","Kia","Lada (ВАЗ)","Mazda","Mercedes-Benz","Nissan","Opel","Peugeot","Renault","Skoda","Toyota","Volkswagen","Volvo"];
+    view().innerHTML='<div class="vpage vauto">'
+     +'<div class="vsubnav">'+AUTO_TILES.map(function(x){return '<a href="#" data-ausub="'+E(x)+'">'+E(x)+'</a>'}).join("")+'</div>'
+     +'<section class="vtiles">'+AUTO_TILES.map(function(x,i){return '<a href="#" class="vtile'+(i<5?" big":"")+'" data-ausub="'+E(x)+'"><span>'+E(x)+'</span>'+(AUTO_IC[x]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+AUTO_IC[x]+'</svg>':"")+'</a>'}).join("")+'</section>'
+     +'<section class="vsec"><h2>Популярные марки авто</h2><div class="vbrands">'+POP.map(function(b){return '<a href="#" data-aubrand="'+E(b)+'">'+E(b)+' <span class="cnt" data-bcnt="'+E(b)+'"></span></a>'}).join("")+'</div></section>'
+     +'<section class="vsec"><h2>Поиск авто</h2><div class="vsearch">'
+     +'<div class="vgrid">'
+     +sel("auBrand","brand",brands,"Марка",AU.brand)
+     +sel("auMax","max",[["5000","до 5 000 ƃ"],["10000","до 10 000 ƃ"],["20000","до 20 000 ƃ"],["30000","до 30 000 ƃ"],["50000","до 50 000 ƃ"],["80000","до 80 000 ƃ"],["120000","до 120 000 ƃ"]],"Цена",AU.max)
+     +sel("auYear","yfrom",years,"Год",AU.yfrom)
+     +sel("auMil","mmax",[["50000","до 50 000 км"],["100000","до 100 000 км"],["150000","до 150 000 км"],["200000","до 200 000 км"],["300000","до 300 000 км"]],"Пробег, км",AU.mmax)
+     +sel("auFuel","fuel",fieldO("auto","fuel"),"Тип двигателя",AU.fuel)
+     +sel("auVol","vol",[["1","от 1.0 л"],["1.4","от 1.4 л"],["1.6","от 1.6 л"],["2","от 2.0 л"],["2.5","от 2.5 л"],["3","от 3.0 л"]],"Объём, л",AU.vol)
+     +sel("auGear","gear",fieldO("auto","gear"),"Коробка передач",AU.gear)
+     +sel("auBody","body",fieldO("auto","body"),"Тип кузова",AU.body)
+     +sel("auDrive","drive",fieldO("auto","drive"),"Привод",AU.drive)
+     +'<label class="vf"><select id="auCity" aria-label="Город">'+cityOpts(AU.city)+'</select></label>'
+     +'</div><div class="vrow2"><button type="button" class="vlink" id="auMore">Больше фильтров</button><button type="button" class="vlink" id="auReset">Сбросить фильтры ×</button><span style="flex:1"></span><button type="button" class="vbtn" id="auGo">Показать</button></div></div></section>'
+     +'<section class="vsec"><h2>Свежие объявления</h2><div id="vFresh">'+loadingBlock()+'</div></section></div>';
+    function sel(id,k,list,ph,v){return '<label class="vf"><select id="'+id+'" data-auk="'+k+'" data-nocombo aria-label="'+E(ph)+'">'+opts(list,ph,v)+'</select></label>'}
+    var upd=function(){count(auState(),$("#auGo"))};upd();
+    view().querySelectorAll("[data-auk]").forEach(function(s){s.onchange=function(){AU[s.dataset.auk]=s.value;upd()}});
+    $("#auCity").onchange=function(e){AU.city=e.target.value;upd()};
+    $("#auGo").onclick=function(){go(auState())};
+    $("#auMore").onclick=function(){filtersOpen=true;go(auState())};
+    $("#auReset").onclick=function(){for(var k in AU)AU[k]="";renderAuto()};
+    view().querySelectorAll("[data-ausub]").forEach(function(a){a.onclick=function(e){e.preventDefault();var st=freshFilters();st.cat="auto";st.sub=a.dataset.ausub;if(st.sub==="Услуги для авто"){st.cat="services"}go(st)}});
+    view().querySelectorAll("[data-aubrand]").forEach(function(a){a.onclick=function(e){e.preventDefault();var st=freshFilters();st.cat="auto";st.sub="Легковые авто";st.eq={brand:a.dataset.aubrand};go(st)}});
+    /* количество по маркам — по одной быстрой выборке на марку, без задержки страницы */
+    POP.forEach(function(b,i){setTimeout(async function(){try{var st=freshFilters();st.cat="auto";st.sub="Легковые авто";st.eq={brand:b};var r=await search(st,0,1);var el=document.querySelector('[data-bcnt="'+b.replace(/"/g,'\\"')+'"]');if(el&&r.total)el.textContent=r.total}catch(e){}},150*i)});
+    fresh("auto",$("#vFresh"));
+  }
+
+  /* ---------- УСЛУГИ ---------- */
+  var SV={q:"",city:"",max:""};
+  var SV_TOP=[["Ремонт квартиры, дома",'<path d="M4 20h16M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5"/>'],["Строительные работы",'<path d="M2 18h20M4 18a8 8 0 0 1 16 0M12 6v4M9 7l1 3M15 7l-1 3"/>'],["Услуги для авто",AUTO_IC["Услуги для авто"]],["Грузоперевозки",AUTO_IC["Грузовики и автобусы"]],["Красота",'<path d="M12 3c3 3 5 6 5 9a5 5 0 0 1-10 0c0-3 2-6 5-9z"/>'],["Сад, благоустройство",'<path d="M12 22V12M12 12C7 12 5 8 5 4c4 0 7 2 7 8zM12 12c5 0 7-4 7-8-4 0-7 2-7 8z"/>'],["Бытовые услуги",'<path d="M3 21l7-7M14 3l7 7-4 4-7-7zM10 7l7 7"/>']];
+  function svState(){var st=freshFilters();st.cat="services";st.q=SV.q||"";setCity(st,SV.city);if(SV.max)st.max=SV.max;return st}
+  function renderSv(){
+    SV.city=SV.city||geoCity();
+    view().innerHTML='<div class="vpage vsv">'
+     +'<section class="vhero vhero-sv"><div class="vh-in"><h1>Абисто Услуги</h1><p class="vh-sub">Найдите специалиста для любой задачи</p>'
+     +'<div class="vsvbox"><label class="vsvf vsvf-q"><span>Что нужно сделать?</span><input id="svQ" placeholder="Например, поменять резину" value="'+E(SV.q)+'"></label>'
+     +'<label class="vsvf"><span>Где?</span><select id="svCity">'+cityOpts(SV.city)+'</select></label>'
+     +'<label class="vsvf"><span>Бюджет, до</span><select id="svMax" data-nocombo>'+opts([["50","50 ƃ"],["100","100 ƃ"],["300","300 ƃ"],["500","500 ƃ"],["1000","1 000 ƃ"]],"Любой",SV.max)+'</select></label>'
+     +'<button type="button" class="vbtn" id="svGo">'+IC.search+' Найти мастера</button></div>'
+     +'<p class="vh-note"><a href="#post">Разместите объявление</a>, если вы сами специалист и готовы помогать</p></div></section>'
+     +'<section class="vsvtiles">'+SV_TOP.map(function(x){return '<a href="#" data-svsub="'+E(x[0])+'"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+x[1]+'</svg></i>'+E(x[0])+'</a>'}).join("")+'<a href="#" id="svAll"><i>•••</i>Все услуги</a></section>'
+     +'<div class="vsvcols"><section class="vsec"><h2>Свежие объявления в Услугах</h2><div id="vFresh">'+loadingBlock()+'</div></section>'
+     +'<aside class="vsec vpop"><h2>Популярные запросы</h2>'+["Переезды и грузчики","Репетитор по математике","Репетитор по английскому языку","Маникюр","Мастер на час","Ремонт стиральных машин","Сантехник","Электрик","Уборка квартир","Ремонт телефонов"].map(function(x){return '<button type="button" data-svq="'+E(x)+'">'+E(x)+'</button>'}).join("")+'</aside></div></div>';
+    $("#svQ").oninput=function(e){SV.q=e.target.value};
+    $("#svQ").onkeydown=function(e){if(e.key==="Enter")go(svState())};
+    $("#svCity").onchange=function(e){SV.city=e.target.value};
+    $("#svMax").onchange=function(e){SV.max=e.target.value};
+    $("#svGo").onclick=function(){go(svState())};
+    $("#svAll").onclick=function(e){e.preventDefault();e.stopPropagation();openMega("services")};
+    view().querySelectorAll("[data-svsub]").forEach(function(a){a.onclick=function(e){e.preventDefault();var st=svState();st.q="";st.sub=a.dataset.svsub;go(st)}});
+    view().querySelectorAll("[data-svq]").forEach(function(b){b.onclick=function(){SV.q=b.dataset.svq;go(svState())}});
+    fresh("services",$("#vFresh"),true);
+  }
+
+  var R={re:renderRe,auto:renderAuto,uslugi:renderSv};
+  function show(v){document.body.classList.add("vert-page");document.title="Абисто "+VERTS[v].name+" — объявления по Беларуси";R[v]();markTop()}
+  function plainHome(){try{return !S.q&&!S.sub&&!S.min&&!S.max&&!S.region&&!S.city&&!S.cond&&!S.photo&&!S.user&&!Object.values(S.eq||{}).some(Boolean)&&!Object.values(S.nmin||{}).some(Boolean)&&!Object.values(S.nmax||{}).some(Boolean)&&(!S.cat||S.cat===VERTS[HOSTV].cat)}catch(e){return false}}
+
+  /* главная страница: index.html спрашивает window.vertHome() перед обычной главной */
+  window.vertHome=function(){
+    var v=hashV();
+    if(v){show(v);return true}
+    if(HOSTV){try{if(!S.cat&&!listMode)S.cat=VERTS[HOSTV].cat}catch(e){}if(!listMode&&plainHome()){show(HOSTV);return true}}
+    document.body.classList.remove("vert-page");markTop();return false};
+  function init(){
+    if(typeof CAT==="undefined"||!document.querySelector(".tb-links")){return setTimeout(init,60)}
+    topLinks();logoName();markTop();
+    if(HOSTV){
+      /* логотип на поддомене — на страницу раздела */
+      document.addEventListener("click",function(e){var lg=e.target.closest&&e.target.closest("a.logo");if(lg)listMode=false},true);
+    }
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();

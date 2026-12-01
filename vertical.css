@@ -1,0 +1,79 @@
+/* vertical.css (02.12.2026): страницы разделов Недвижимость, Авто, Услуги — по образцу Куфара, в цветах Абисто */
+body.vert-page #catsBar{display:none!important}
+.tb-links a.v-on{opacity:1!important;font-weight:800!important;text-decoration:underline;text-underline-offset:5px}
+.logo .v-name{color:#00A0D6;font-weight:800;margin-left:4px}
+.vpage{padding:14px 0 40px;display:grid;gap:26px}
+.vpage h2{font-size:22px;font-weight:800;margin:0 0 14px}
+.vsec{min-width:0}
+/* hero */
+.vhero{border-radius:18px;background:linear-gradient(120deg,#00A0D6 0%,#00B4EE 55%,#5AD0F5 100%);color:#fff;overflow:hidden;position:relative}
+.vhero:after{content:"";position:absolute;right:-60px;top:-60px;width:320px;height:320px;border-radius:50%;background:rgba(255,255,255,.12);box-shadow:-140px 160px 0 -40px rgba(255,255,255,.08)}
+.vh-in{position:relative;z-index:1;padding:34px 40px 30px}
+.vhero h1{font-size:40px;line-height:1.1;margin:0 0 8px;font-weight:800;color:#fff}
+.vh-sub{font-size:19px;margin:0 0 22px;opacity:.95}
+.vh-note{margin:12px 0 0;font-size:14px}.vh-note a{color:#fff;font-weight:700}
+.vtabs{display:flex;gap:0}
+.vtabs button{border:0;background:rgba(0,0,0,.18);color:#fff;font:600 14px inherit;padding:10px 22px;cursor:pointer;border-radius:10px 10px 0 0;margin-right:2px}
+.vtabs button.on{background:#fff;color:#1F2430}
+.vbox{background:#fff;border-radius:0 12px 12px 12px;padding:12px;color:#1F2430;box-shadow:0 10px 30px rgba(0,40,60,.18)}
+.vrow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.vrow2{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap}
+.vf{position:relative;display:flex;align-items:center;flex:1 1 140px;min-width:0;border:1px solid #DDE2EB;border-radius:8px;background:#fff}
+.vf select,.vf input{width:100%;border:0;background:transparent;font:500 15px inherit;color:#1F2430;padding:11px 12px;outline:none;min-width:0;appearance:none;-webkit-appearance:none}
+.vf select{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16' fill='none' stroke='%236B7385' stroke-width='2.2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;padding-right:32px;cursor:pointer}
+.vf .cb{width:100%}.vf .cb input{border:0!important;box-shadow:none!important}
+.vf-q{flex:3 1 220px;padding-left:10px;color:#8A91A0}.vf-q input{padding-left:8px}
+.vf-city{flex:1.3 1 160px}
+.vbtn{border:0;border-radius:8px;background:#00B4EE;color:#fff;font:700 15px inherit;padding:12px 22px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;white-space:nowrap}
+.vbtn:hover{background:#0098CC}
+.vbtn2{border:1px solid #DDE2EB;border-radius:8px;background:#fff;color:#1F2430;font:600 14px inherit;padding:0 14px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.vchips{display:flex;gap:8px;flex-wrap:wrap}
+.vchips button{border:1px solid #DDE2EB;background:#fff;border-radius:999px;padding:5px 12px;font:500 13px inherit;color:#1F2430;cursor:pointer}
+.vchips button:hover{border-color:#00B4EE;color:#0098CC}
+.vlink{border:0;background:none;color:#0098CC;font:600 14px inherit;cursor:pointer;padding:6px 4px}
+.vlinks .vcols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.vlinks h3{font-size:16px;margin:0 0 8px}.vlinks a{display:block;color:#3a4250;text-decoration:none;padding:4px 0;font-size:14px}.vlinks a:hover{color:#0098CC}
+/* авто */
+.vsubnav{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;white-space:nowrap;border-bottom:1px solid var(--line);padding:2px 0 10px;font-size:14px}
+.vsubnav a{color:#1F2430;text-decoration:none}.vsubnav a:hover{color:#0098CC}
+.vtiles{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+.vtile{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:118px;border-radius:14px;background:#F1F3F6;padding:12px;text-decoration:none;color:#1F2430;font-weight:700;font-size:14px;overflow:hidden;grid-column:span 1}
+.vtile.big{grid-column:span 2;min-height:150px;font-size:15px}
+.vtile svg{align-self:flex-end;width:56px;height:56px;color:#00A0D6}.vtile.big svg{width:78px;height:78px}
+.vtile:hover{background:#E6F7FD}
+.vbrands{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 18px}
+.vbrands a{color:#1F2430;text-decoration:none;font-size:15px;padding:3px 0}.vbrands a:hover{color:#0098CC}
+.vbrands .cnt{color:#9AA1AE;font-size:12px}
+.vsearch{background:#E6F7FD;border-radius:14px;padding:14px}
+.vgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+/* услуги */
+.vhero-sv{background:linear-gradient(120deg,#EEF3F7,#F7F9FB);color:#1F2430}.vhero-sv h1{color:#1F2430}.vhero-sv:after{background:rgba(0,180,238,.10)}
+.vhero-sv .vh-note{color:#5B6478}.vhero-sv .vh-note a{color:#0098CC}
+.vsvbox{display:flex;background:#fff;border-radius:12px;box-shadow:0 8px 26px rgba(16,26,51,.12);padding:6px;gap:0;max-width:860px;align-items:stretch}
+.vsvf{display:flex;flex-direction:column;justify-content:center;padding:6px 14px;border-right:1px solid #ECEFF3;min-width:0;flex:1 1 0}
+.vsvf-q{flex:2.2 1 0}
+.vsvf span{font-size:12px;color:#5B6478}
+.vsvf input,.vsvf select{border:0;outline:none;background:transparent;font:600 15px inherit;color:#1F2430;padding:2px 0;min-width:0;width:100%}
+.vsvf .cb input{border:0!important;padding:2px 30px 2px 0!important;box-shadow:none!important;background:transparent!important}
+.vsvbox .vbtn{margin-left:6px}
+.vsvtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 18px}
+.vsvtiles a{display:flex;align-items:center;gap:12px;color:#1F2430;text-decoration:none;font-size:14px;font-weight:500}
+.vsvtiles i{width:48px;height:48px;border-radius:10px;background:#F1F3F6;display:grid;place-items:center;color:#00A0D6;font-style:normal;font-weight:800;flex:none}
+.vsvtiles i svg{width:28px;height:28px}
+.vsvtiles a:hover{color:#0098CC}
+.vsvcols{display:grid;grid-template-columns:1fr 280px;gap:26px;align-items:start}
+.vpop button{display:inline-block;margin:0 6px 8px 0;border:0;background:#F1F3F6;border-radius:999px;padding:6px 12px;font:500 13px inherit;color:#1F2430;cursor:pointer}
+.vpop button:hover{background:#E6F7FD;color:#0098CC}
+@media(max-width:960px){.vtiles{grid-template-columns:repeat(4,1fr)}.vgrid{grid-template-columns:repeat(2,1fr)}.vbrands{grid-template-columns:repeat(3,1fr)}.vsvcols{grid-template-columns:1fr}}
+@media(max-width:640px){
+  .vpage{gap:20px;padding-top:8px}
+  .vhero{border-radius:14px}.vh-in{padding:20px 14px 16px}.vhero h1{font-size:26px}.vh-sub{font-size:15px;margin-bottom:14px}
+  .vtabs button{padding:8px 14px}
+  .vf,.vf-q,.vf-city{flex:1 1 100%}.vbtn2{flex:1 1 100%;justify-content:center;padding:10px}
+  .vrow2 .vbtn{flex:1 1 100%;justify-content:center}
+  .vlinks .vcols{grid-template-columns:1fr}
+  .vtiles{grid-template-columns:repeat(2,1fr)}.vtile.big{grid-column:span 2}
+  .vbrands{grid-template-columns:repeat(2,1fr)}.vgrid{grid-template-columns:1fr}
+  .vsvbox{flex-direction:column}.vsvf{border-right:0;border-bottom:1px solid #ECEFF3;padding:8px 10px}.vsvbox .vbtn{margin:8px 0 0;justify-content:center}
+  .vsvtiles{grid-template-columns:repeat(2,1fr)}
+}

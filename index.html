@@ -757,8 +757,10 @@ header .search{overflow:visible}
 <div class="toast" id="toast" hidden></div>
 
 <script src="/supabase-2.118.0.js"></script>
-<script src="config.js?v=7"></script>
+<script src="config.js?v=8"></script>
 <script src="/geo.js?v=3"></script>
+<link rel="stylesheet" href="/vertical.css?v=1">
+<script src="/vertical.js?v=1"></script>
 <script>
 "use strict";
 /* ================= ДАННЫЕ ================= */
@@ -783,10 +785,10 @@ const PHONE_SUBS=["Мобильные телефоны", "Планшеты", "У
 const CATS = [
   {id:"realty",name:"Недвижимость",ic:I('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
    subs:["Квартиры", "Новостройки", "Комнаты", "Дома, коттеджи", "Гаражи и стоянки", "Участки", "Коммерческая"],
-   fields:[{k:"deal",l:"Тип сделки",t:"sel",o:["Продажа","Долгосрочная аренда","Посуточно"]},{k:"rooms",l:"Комнат",t:"num",s:ROOMS_SUBS},{k:"area",l:"Площадь",t:"num",u:"м²"},{k:"floor",l:"Этаж",t:"num",s:["Квартиры","Комнаты","Новостройки","Коммерческая"]},{k:"year",l:"Год постройки",t:"num",s:ROOMS_SUBS}]},
+   fields:[{k:"deal",l:"Тип сделки",t:"sel",o:["Продажа","Долгосрочная аренда","Посуточно"]},{k:"rooms",l:"Комнат",t:"num",s:ROOMS_SUBS},{k:"area",l:"Общая площадь",t:"num",u:"м²"},{k:"living",l:"Жилая площадь",t:"num",u:"м²",s:ROOMS_SUBS},{k:"kitchen",l:"Площадь кухни",t:"num",u:"м²",s:ROOMS_SUBS},{k:"floor",l:"Этаж",t:"num",s:["Квартиры","Комнаты","Новостройки","Коммерческая"]},{k:"floors",l:"Этажей в доме",t:"num",s:["Квартиры","Комнаты","Новостройки","Дома, коттеджи","Коммерческая"]},{k:"year",l:"Год постройки",t:"num",s:ROOMS_SUBS},{k:"repair",l:"Ремонт",t:"sel",o:["Косметический","Евро","Дизайнерский","Строительная отделка","Без отделки","Требуется ремонт","Аварийное состояние"],s:ROOMS_SUBS},{k:"walls",l:"Материал стен",t:"sel",o:["Панельный","Монолитный","Кирпичный","Блочный","Каркасный","Каркасно-блочный"],s:ROOMS_SUBS},{k:"balcony",l:"Балкон",t:"sel",o:["Есть","Нет","Лоджия","Два"],s:["Квартиры","Комнаты","Новостройки"]},{k:"bath",l:"Санузел",t:"sel",o:["Раздельный","Совмещенный","Два","Три"],s:ROOMS_SUBS},{k:"ceiling",l:"Высота потолков",t:"num",u:"м",s:ROOMS_SUBS},{k:"seller",l:"Продавец",t:"sel",o:["Собственник","Агент","Застройщик"]},{k:"plot",l:"Площадь участка",t:"num",u:"сот.",s:["Дома, коттеджи","Участки"]}]},
   {id:"auto",name:"Авто и запчасти",ic:I('<path d="M5 16l1.5-5h11L19 16"/><rect x="3" y="16" width="18" height="3" rx="1"/><circle cx="7" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>'),
    subs:["Легковые авто", "Грузовики и автобусы", "Мототехника", "Спецтехника", "Сельхозтехника", "Прицепы", "Водный транспорт", "Запчасти", "Шины, диски", "Аксессуары", "Инструмент, оборудование", "Автохимия и автомасла", "Автокресла и бустеры", "Услуги для авто"],
-   fields:[{k:"brand",l:"Марка",t:"sel",o:["Audi","BMW","Chevrolet","Citroen","Fiat","Ford","Geely","Honda","Hyundai","Kia","Lada (ВАЗ)","Land Rover","Lexus","Mazda","Mercedes-Benz","Mitsubishi","Nissan","Opel","Peugeot","Renault","Skoda","Subaru","Toyota","Volkswagen","Volvo","Другая"],s:AUTO_VEH},{k:"model",l:"Модель",t:"text",s:AUTO_VEH},{k:"year",l:"Год выпуска",t:"num",s:AUTO_VEH},{k:"mileage",l:"Пробег",t:"num",u:"км",s:AUTO_VEH},{k:"gear",l:"Коробка",t:"sel",o:["Механика","Автомат","Робот","Вариатор"],s:AUTO_VEH},{k:"fuel",l:"Топливо",t:"sel",o:["Бензин","Дизель","Газ/бензин","Гибрид","Электро"],s:AUTO_VEH},{k:"body",l:"Кузов",t:"sel",o:["Седан","Универсал","Хэтчбек","Внедорожник","Минивэн","Купе","Пикап","Фургон"],s:["Легковые авто"]}]},
+   fields:[{k:"brand",l:"Марка",t:"sel",o:["Audi","BMW","BYD","Changan","Chery","Chevrolet","Chrysler","Citroen","Dacia","Daewoo","Dodge","Exeed","Fiat","Ford","GAZ (ГАЗ)","Geely","Haval","Honda","Hyundai","Infiniti","Jaguar","Jeep","Kia","Lada (ВАЗ)","Land Rover","Lexus","Mazda","Mercedes-Benz","Mini","Mitsubishi","Nissan","Opel","Peugeot","Porsche","Renault","Rover","Seat","Skoda","Smart","SsangYong","Subaru","Suzuki","Tesla","Toyota","UAZ (УАЗ)","Volkswagen","Volvo","Zeekr","Другая"],s:AUTO_VEH},{k:"model",l:"Модель",t:"text",s:AUTO_VEH},{k:"year",l:"Год выпуска",t:"num",s:AUTO_VEH},{k:"mileage",l:"Пробег",t:"num",u:"км",s:AUTO_VEH},{k:"gear",l:"Коробка",t:"sel",o:["Механика","Автомат","Робот","Вариатор"],s:AUTO_VEH},{k:"fuel",l:"Топливо",t:"sel",o:["Бензин","Дизель","Газ/бензин","Гибрид","Электро"],s:AUTO_VEH},{k:"volume",l:"Объём двигателя",t:"num",u:"л",s:AUTO_VEH},{k:"power",l:"Мощность",t:"num",u:"л.с.",s:AUTO_VEH},{k:"body",l:"Тип кузова",t:"sel",o:["Седан","Универсал","Хэтчбек","Лифтбек","Внедорожник","Кроссовер","Минивэн","Микроавтобус","Купе","Кабриолет","Пикап","Фургон"],s:["Легковые авто"]},{k:"drive",l:"Привод",t:"sel",o:["Передний","Задний","Полный"],s:AUTO_VEH},{k:"color",l:"Цвет",t:"sel",o:["Белый","Чёрный","Серый","Серебристый","Синий","Красный","Зелёный","Коричневый","Бежевый","Жёлтый","Оранжевый","Фиолетовый","Другой"],s:AUTO_VEH},{k:"vin",l:"VIN",t:"text",s:["Легковые авто","Грузовики и автобусы","Мототехника"]},{k:"seller",l:"Продавец",t:"sel",o:["Частное лицо","Компания"]}]},
   {id:"services",name:"Услуги",ic:I('<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>'),
    subs:["Услуги для авто", "Бытовые услуги", "Компьютерные услуги, интернет", "Ремонт техники и электроники", "Красота", "Здоровье", "Няни и сиделки", "Образовательные услуги", "Грузоперевозки", "Пассажирские перевозки", "Услуги грузчиков", "Услуги эвакуатора", "Вывоз мусора", "Полиграфия, наружная реклама", "Строительные работы", "Ремонт квартиры, дома", "Ремонт, сборка, перетяжка мебели", "Ремонт и пошив одежды", "Сад, благоустройство", "Услуги для животных", "Услуги для торжеств", "Фото и видеосъемка", "Деловые услуги", "Впечатления", "Аренда и прокат", "Аренда бань и беседок", "Прочие услуги", "Ритуальные товары и услуги"],fields:[]},
   {id:"appliances",name:"Бытовая техника",ic:I('<rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 6h2"/>'),
@@ -2226,6 +2228,8 @@ function abistoPick(it){
   $("#q").value=it.text;$("#searchForm").requestSubmit();
 }
 {const _rh=renderHome;renderHome=async function(){seoHome();return _rh.apply(this,arguments)}}
+/* 02.12.2026: страницы разделов Недвижимость/Авто/Услуги (vertical.js) */
+{const _rv=renderHome;renderHome=async function(){if(window.vertHome&&window.vertHome())return;return _rv.apply(this,arguments)}}
 function wire(){
   $("#regionTop").innerHTML=regionOptions("");
   addEventListener("hashchange",route);
