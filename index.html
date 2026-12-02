@@ -1189,6 +1189,8 @@ function searchParams(s,offset=0,limit=PAGE){
   ["eq","nmin","nmax"].forEach(k=>{const o={};for(const [a,v] of Object.entries(s[k]||{}))if(v!==""&&v!=null)o[a]=String(v);if(Object.keys(o).length)p[k]=o});
   return p;
 }
+/* сервер отдаёт не больше 100 за раз — для карты и «ближайших» собираем по частям */
+async function searchAll(s,max=1000){let items=[],total=0;for(let off=0;off<max;off+=100){const r=await search(s,off,100);total=r.total||0;items=items.concat(r.items||[]);if(!r.items||r.items.length<100||items.length>=total)break}return {total,items}}
 async function search(s,offset=0,limit=PAGE){
   const {data,error}=await sb.rpc("search_ads",{p:searchParams(s,offset,limit)});
   if(error) throw error; return data||{total:0,items:[]};
@@ -1526,7 +1528,7 @@ async function paintNear(){
   if(key!==nearKey){
     nearKey=key; nearItems=[]; nearShown=0; nb.innerHTML=loadingBlock();
     try{
-      const r=await search({...S,city:"",region:""},0,400); if(key!==nearKey) return;
+      const r=await searchAll({...S,city:"",region:""},600); if(key!==nearKey) return;
       const d=c=>{const ll=GEO.ll(c);return ll?GEO.km(base[0],base[1],ll[0],ll[1]):1e6};
       nearItems=(r.items||[]).filter(a=>a.city!==S.city).map(a=>({a,d:d(a.city)})).sort((x,y)=>x.d-y.d||(new Date(y.a.created_at)-new Date(x.a.created_at))).map(x=>x.a);
     }catch(_){nearItems=[]}
@@ -1584,7 +1586,7 @@ async function paintMap(box){
   }
   /* 02.12.2026: на карте — все найденные объявления, а не только первая страница */
   let all=homeItems;
-  if(homeItems.length<homeTotal){try{const r=await search(S,0,Math.min(homeTotal,1000));if(r&&r.items&&r.items.length>all.length)all=r.items}catch(_){}}
+  if(homeItems.length<homeTotal){try{const r=await searchAll(S,1000);if(r&&r.items&&r.items.length>all.length)all=r.items}catch(_){}}
   if(mapObj!==m) return;
   const by={}; all.forEach(a=>(by[a.city]=by[a.city]||[]).push(a));
   const cities=Object.keys(by), pts=[]; let done=0;
