@@ -2599,7 +2599,7 @@ async function onAuth(session,first){
       if(pth&&pth!==location.pathname){location.replace(pth+to);return}location.hash=to}}
   if(first){if(user){await loadFavs();syncFavButtons();refreshUnread();subscribeMessages()}return}
   if(prev!==(user&&user.id)){await loadFavs();refreshUnread();subscribeMessages();
-    if(user&&currentView()==="login"&&!recoveryMode){const to=sessionStorage.getItem("zis-after-login")||"#my",pth=sessionStorage.getItem("zis-after-path");sessionStorage.removeItem("zis-after-login");sessionStorage.removeItem("zis-after-path");if(pth&&pth!==location.pathname){location.href=pth+to;return}location.hash=to}
+    if(user&&!recoveryMode&&(currentView()==="login"||(!prev&&sessionStorage.getItem("zis-after-login")!==null))){const to=sessionStorage.getItem("zis-after-login")||"#my",pth=sessionStorage.getItem("zis-after-path");sessionStorage.removeItem("zis-after-login");sessionStorage.removeItem("zis-after-path");if(pth&&pth!==location.pathname){location.href=pth+to;return}location.hash=to}
     else route();}
 }
 
