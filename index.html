@@ -773,6 +773,7 @@ header .search{overflow:visible}
 /* плитки категорий: прокрутка мышью в стороны */
 .cat-scroll.drag{cursor:grabbing;user-select:none}.cat-scroll.drag *{pointer-events:none}
 .near-h{margin:26px 0 12px;font-size:20px}
+.pgate{margin:8px 0;padding:14px;border-radius:14px;background:#EAF6FD;border:1px solid #BFE6F8}.pgate p{margin:6px 0 10px;font-size:14px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -2099,6 +2100,21 @@ async function renderChat(id){
   markRead(c.id);
   try{const dr=sessionStorage.getItem("chatDraft");if(dr){$("#chatText").value=dr;sessionStorage.removeItem("chatDraft")}}catch(_){}
   $("#chatText").focus();
+  phoneGate($("#chatForm"));
+}
+/* 02.12.2026: писать сообщения могут только с подтверждённым номером — подтверждение через Telegram-бота («Поделиться номером») */
+async function phoneOk(){try{const {data,error}=await sb.rpc("my_phone_ok");if(error)return true;return !!data}catch(_){return true}}
+async function phoneGate(form,force){
+  if(!form||(!force&&await phoneOk()))return;
+  let g=form.parentNode.querySelector(".pgate");if(!g){g=document.createElement("div");g.className="pgate";form.before(g)}
+  form.hidden=true;
+  g.innerHTML='<b>📱 Подтвердите номер телефона</b><p>Писать сообщения могут только пользователи с подтверждённым номером — так мы защищаем покупателей и продавцов от мошенников. Это 10 секунд: бот попросит поделиться номером.</p><button type="button" class="btn" id="pgGo" style="background:#2AABEE;width:100%;justify-content:center">Подтвердить через Telegram</button><p class="note" id="pgMsg" style="margin:8px 0 0"></p>';
+  g.querySelector("#pgGo").onclick=async()=>{const m=g.querySelector("#pgMsg");m.textContent="Готовим ссылку…";let r={};
+    try{const {data:{session}}=await sb.auth.getSession();r=await (await fetch(CFG.url+"/functions/v1/tg",{method:"POST",headers:{"Content-Type":"application/json",apikey:CFG.anonKey,Authorization:"Bearer "+(session&&session.access_token)},body:JSON.stringify({action:"verify_start"})})).json()}catch(_){}
+    if(r.status==="ok"){g.remove();form.hidden=false;return}
+    if(!r.link){m.textContent="Не получилось. Попробуйте ещё раз через минуту.";return}
+    window.open(r.link,"_blank");m.innerHTML='Откройте бота, нажмите «Старт», затем «📱 Поделиться номером». <a class="link" href="'+esc(r.link)+'" target="_blank" rel="noopener">Открыть бота</a><br>Ждём подтверждения…';
+    const t0=Date.now();const tick=async()=>{if(!g.isConnected)return;if(await phoneOk()){g.remove();form.hidden=false;$("#chatText")&&$("#chatText").focus();toast("Номер подтверждён");return}if(Date.now()-t0<5*60e3)setTimeout(tick,3000);else m.textContent="Время вышло — нажмите кнопку ещё раз."};setTimeout(tick,3000)};
 }
 function appendMsg(m){
   const box=$("#msgs"); if(!box||document.getElementById("m"+m.id)) return;
@@ -2113,7 +2129,7 @@ async function sendMsg(e){
   ta.value=""; ta.disabled=true;
   const {data,error}=await sb.from("messages").insert({conversation_id:chatConv.id,body}).select().single();
   ta.disabled=false; ta.focus();
-  if(error){ta.value=body;toast(errText(error));return}
+  if(error){ta.value=body;if(/PHONE_NOT_VERIFIED/.test(error.message||""))return phoneGate($("#chatForm"),true);toast(errText(error));return}
   appendMsg(data);
 }
 
