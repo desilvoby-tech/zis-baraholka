@@ -56,7 +56,7 @@
   async function fresh(cat,box,list){try{var r=await search(Object.assign(freshFilters(),{cat:cat}),0,12);if(!box.isConnected)return;box.innerHTML=r.items.length?grid(r.items,!!list):'<p class="note">Пока нет объявлений — подайте первое!</p>'}catch(e){box.innerHTML=""}}
 
   /* ---------- НЕДВИЖИМОСТЬ ---------- */
-  var RE={deal:"Продажа",sub:"Квартиры",city:"",max:"",min:"",rooms:"",q:""};
+  var RE={deal:"Продажа",sub:"",city:"",max:"",min:"",rooms:"",q:""};
   function reState(){var st=freshFilters();st.cat="realty";st.sub=RE.sub||"";if(RE.deal&&RE.deal!=="Продажа")st.eq={deal:RE.deal};/* «Купить» — без фильтра: у многих старых объявлений тип сделки не указан */setCity(st,RE.city);if(RE.max)st.max=RE.max;if(RE.min)st.min=RE.min;
     if(RE.rooms){if(RE.rooms==="5")st.nmin={rooms:"5"};else{st.nmin={rooms:RE.rooms};st.nmax={rooms:RE.rooms}}}st.q=RE.q||"";return st}
   function renderRe(){
