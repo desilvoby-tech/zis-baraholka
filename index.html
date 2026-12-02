@@ -1411,11 +1411,20 @@ function loginMethod(){const e=(user&&user.email)||"",ids=((user&&user.identitie
   if(user&&user.phone)return "Телефон ("+esc(user.phone)+")";
   return "Эл. почта и пароль ("+esc(e)+")"}
 function accountBlock(){const ok='<span style="color:#1a7f37;font-weight:700">✓</span>',no='<span style="color:#b42318;font-weight:700">✗</span>';
-  return `<section class="box acct"><h2 class="sub2">Вход и уведомления</h2>
+  return `<section class="box acct" id="acctBox"><h2 class="sub2">Подключено к аккаунту</h2>
     <div class="acct-row">${ok} <span>Вы вошли через: <strong>${loginMethod()}</strong></span></div>
     <div class="acct-row">${tgLinked()?ok+' <span>Telegram-бот <strong>@abisto_bot</strong> подключён — сообщения покупателей и новые объявления по поискам приходят в бот</span>':no+' <span>Telegram-бот @abisto_bot не подключён — вы можете пропустить сообщения покупателей</span> <button class="btn tg-btn sm" type="button" id="tgLinkBtn">Подключить</button><span id="tgLinkBox"></span>'}</div>
     <div class="acct-row">${me&&me.phone?ok+' <span>Телефон для покупателей: <strong>'+esc(me.phone)+'</strong></span>':no+' <span>Телефон не указан — покупатели не смогут позвонить</span> <a class="btn sec sm" href="#profile">Указать</a>'}</div>
+    <div class="acct-row">${me&&me.phone_verified?ok+' <span>Номер подтверждён'+(me.verified_phone?': <strong>'+esc(me.verified_phone)+'</strong>':'')+' — можно писать сообщения</span>':no+' <span>Номер не подтверждён — писать сообщения нельзя</span> <button class="btn tg-btn sm" type="button" id="pvBtn">Подтвердить</button>'}</div>
     <div id="acctExt"></div></section>`}
+async function acctRefresh(){if(!user)return false;try{const {data}=await sb.rpc("my_profile");if(!data||!data.id)return false;
+  try{const r=await sb.rpc("my_phone_ok");if(!r.error)data.phone_verified=!!r.data}catch(_){}
+  const was=JSON.stringify([tgLinked(),me&&me.phone,me&&me.phone_verified]);me=data;profCache.set(me.id,me);
+  const now=JSON.stringify([tgLinked(),me.phone,me.phone_verified]);const box=$("#acctBox");
+  if(box&&was!==now){const ext=$("#acctExt")&&$("#acctExt").innerHTML;box.outerHTML=accountBlock();if(ext&&$("#acctExt"))$("#acctExt").innerHTML=ext;toast("Статус подключений обновлён")}
+  return was!==now}catch(_){return false}}
+let acctTimer=null;function acctWatch(ms){clearInterval(acctTimer);const end=Date.now()+(ms||300000);acctTimer=setInterval(async()=>{if(Date.now()>end||!$("#acctBox")){clearInterval(acctTimer);return}if(await acctRefresh())clearInterval(acctTimer)},3000)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("#acctBox"))acctRefresh()});
 function tgNotifyBlock(){
   return tgLinked()?`<p class="note" style="margin:0">🔔 Новые объявления по отмеченным поискам приходят в Telegram-бот @abisto_bot.</p>`
     :`<div class="tgnote"><span>Подключите Telegram — бот пришлёт новые объявления по вашим поискам.</span><button class="btn tg-btn sm" type="button" id="tgLinkBtn">Подключить Telegram</button><span id="tgLinkBox"></span></div>`;
@@ -1426,7 +1435,7 @@ async function tgLink(){
   try{r=await (await fetch(CFG.url+"/functions/v1/tg",{method:"POST",headers:{"Content-Type":"application/json",apikey:CFG.anonKey,Authorization:"Bearer "+(session&&session.access_token)},body:JSON.stringify({action:"link_start"})})).json()}catch(_){}
   b.disabled=false;
   if(!r.link){box.textContent="Не получилось. Попробуйте позже.";return}
-  box.innerHTML=`<a class="btn tg-btn sm" target="_blank" rel="noopener" href="${esc(r.link)}">Открыть бота</a> Нажмите «Старт», затем обновите страницу.`;
+  box.innerHTML=`<a class="btn tg-btn sm" target="_blank" rel="noopener" href="${esc(r.link)}">Открыть бота</a> Нажмите «Старт» — статус обновится сам.`;acctWatch();
 }
 function renderAllCats(){
   view().innerHTML=`<div class="page"><div class="toolbar"><h1>Все категории</h1></div><div class="allcat-grid">${CATS.map(c=>`<section class="allcat">
@@ -1872,9 +1881,6 @@ async function renderMy(){
   if(needLogin()) return;
   const shop=me&&me.shop_name;
   view().innerHTML=`<div class="page cab">
-    <div class="box cab-head"><div class="userhead">${avatarHtml(me,"lg")}<div style="flex:1;min-width:0"><h1 style="font-size:20px">${esc(shop||(me?me.name:""))}</h1><div class="note">${shop?esc(me.name)+" · ":""}${esc(/@telegram\.abisto\.by$/.test(user.email||"")?"Вход через Telegram":(user.email||user.phone||""))}</div></div>
-      <div class="actions"><a class="btn sec" href="#profile">Профиль и магазин</a><a class="btn sec" href="#user/${user.id}">Страница продавца</a><a class="btn sec" href="#claim">Есть код от Абисто?</a><button class="btn danger" id="logout">Выйти</button></div></div></div>
-    ${accountBlock()}
     <div class="toolbar"><h1>Кабинет продавца</h1><a class="btn" href="#post">Подать объявление</a></div>
     <section class="box cab-stats"><div class="cab-sh"><h2 class="sub2">Статистика</h2><div class="chips">${[7,30].map(r=>`<button class="chip" data-range="${r}" aria-pressed="${myRange===r}">${r} дней</button>`).join("")}</div></div><div id="cabStats">${loadingBlock()}</div></section>
     <div class="tabs" id="cabTabs"></div>
@@ -1960,7 +1966,7 @@ async function renderProfile(arg){
   document.title="Профиль — Абисто";
   if(arg==="edit"||arg==="biz") return renderProfileEdit(arg==="biz");
   if(arg==="notify"){view().innerHTML=`<div class="kp">${kpTop("Уведомления")}<div class="kp-sec">${tgNotifyBlock()}<p class="note" style="margin-top:12px">Уведомления о новых объявлениях настраиваются у сохранённых поисков в <a href="#favs">Избранном</a>.</p></div></div>`;return}
-  if(arg==="settings"){view().innerHTML=`<div class="kp">${kpTop("Настройки")}<div class="kp-sec">${accountBlock()}</div><div class="kp-list">${kpRow("#profile/edit","gear","Персональные данные")}${kpRow("#profile/notify","bell","Уведомления")}</div></div>`;try{sb.from("profiles").select("ext").eq("id",user.id).maybeSingle().then(({data})=>{const el=$("#acctExt");if(el&&data&&data.ext)el.innerHTML=extSummary(data.ext)+extNote(data.ext)},()=>{})}catch(_){}return}
+  if(arg==="settings"){setTimeout(acctRefresh,0);view().innerHTML=`<div class="kp">${kpTop("Настройки")}<div class="kp-sec">${accountBlock()}</div><div class="kp-list">${kpRow("#profile/edit","gear","Персональные данные")}${kpRow("#profile/notify","bell","Уведомления")}</div></div>`;try{sb.from("profiles").select("ext").eq("id",user.id).maybeSingle().then(({data})=>{const el=$("#acctExt");if(el&&data&&data.ext)el.innerHTML=extSummary(data.ext)+extNote(data.ext)},()=>{})}catch(_){}return}
   const biz=me&&me.is_business;
   view().innerHTML=`<div class="kp">
     <a class="kp-head" href="#profile/edit">${avatarHtml(me,"kp-av")}<span class="kp-hn"><b>${esc((me&&(biz&&me.shop_name||me.name))||"Пользователь")}</b><span>${biz?"Компания":"Частное лицо"}</span></span><span class="kp-chev">${KP_IC.chev}</span></a>
@@ -1969,6 +1975,7 @@ async function renderProfile(arg){
       ${kpRow("#post","add","Подать объявление","","kp-acc")}
       <hr>
       ${kpRow("#my","ads","Мои объявления")}
+      ${kpRow("#claim","doc","Есть код от Абисто?")}
       ${kpRow("#favs","fav","Избранное")}
       ${kpRow("#user/"+user.id,"star","Отзывы")}
       ${kpRow("#my","up","Услуги продвижения","","kp-blue")}
@@ -2490,6 +2497,7 @@ function wire(){
     if(id==="saveSearch"){if(needLogin())return;const p=searchParams(S);delete p.limit;delete p.offset;const {error}=await sb.from("saved_searches").insert({params:{...S}});toast(error?errText(error):tgLinked()?"Поиск сохранён. Новые объявления придут в Telegram":"Поиск сохранён в «Избранном». Подключите там Telegram для уведомлений")}
     const ss=t.closest("[data-ss]"); if(ss){S={...freshFilters(),...JSON.parse(ss.dataset.ss)};$("#q").value=S.q||"";$("#regionTop").value=S.region||"";location.hash="#"}
     if(id==="tgLinkBtn"){tgLink();return}
+    if(id==="pvBtn"){const f=document.createElement("div");t.after(f);phoneGate(f,true);acctWatch();return}
     const sd=t.closest("[data-ssdel]"); if(sd){await sb.from("saved_searches").delete().eq("id",sd.dataset.ssdel);renderFavs()}
     const ro=t.closest("[data-rmold]"); if(ro){draft.removed.push(draft.photos.splice(+ro.dataset.rmold,1)[0]);renderPicBox()}
     const rn=t.closest("[data-rmnew]"); if(rn){const [x]=draft.newFiles.splice(+rn.dataset.rmnew,1);URL.revokeObjectURL(x.preview);renderPicBox()}
