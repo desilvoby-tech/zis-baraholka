@@ -2063,6 +2063,13 @@ async function refreshUnread(){
   unread=count||0; paintUnread();
 }
 function paintUnread(){document.querySelectorAll("[data-unread]").forEach(el=>{el.textContent=unread>99?"99+":unread;el.hidden=!unread});document.title=(unread?`(${unread}) `:"")+document.title.replace(/^\(\d+\+?\) /,"")}
+/* 03.12.2026: запасной опрос — новые сообщения приходят даже без realtime */
+let chatPollT=null;
+setInterval(async()=>{try{if(!user||document.hidden)return;
+  if(currentView()==="chat"&&chatConv&&+currentArg()===chatConv.id){const box=$("#msgs");if(!box)return;
+    const {data}=await sb.from("messages").select("*").eq("conversation_id",chatConv.id).order("created_at",{ascending:false}).limit(20);
+    let nw=false;(data||[]).reverse().forEach(m=>{if(!document.getElementById("m"+m.id)){appendMsg(m);if(m.sender_id!==user.id)nw=true}});if(nw)markRead(chatConv.id)}
+  else if(typeof refreshUnread==="function"){const was=unread;await refreshUnread();if(unread>was&&currentView()==="msgs")renderMsgs()}}catch(_){}},5000);
 function subscribeMessages(){
   if(msgChannel){sb.removeChannel(msgChannel);msgChannel=null}
   if(!user) return;
