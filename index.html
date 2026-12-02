@@ -1413,7 +1413,7 @@ function loginMethod(){const e=(user&&user.email)||"",ids=((user&&user.identitie
 function accountBlock(){const ok='<span style="color:#1a7f37;font-weight:700">✓</span>',no='<span style="color:#b42318;font-weight:700">✗</span>';
   return `<section class="box acct" id="acctBox"><h2 class="sub2">Подключено к аккаунту</h2>
     <div class="acct-row">${ok} <span>Вы вошли через: <strong>${loginMethod()}</strong></span></div>
-    <div class="acct-row">${tgLinked()?ok+' <span>Telegram-бот <strong>@abisto_bot</strong> подключён — сообщения покупателей и новые объявления по поискам приходят в бот</span>':no+' <span>Telegram-бот @abisto_bot не подключён — вы можете пропустить сообщения покупателей</span> <button class="btn tg-btn sm" type="button" id="tgLinkBtn">Подключить</button><span id="tgLinkBox"></span>'}</div>
+    <div class="acct-row">${tgLinked()?ok+' <span>Telegram-бот <strong>@abisto_bot</strong> подключён — сообщения покупателей и новые объявления по поискам приходят в бот</span>':no+' <span>Telegram-бот @abisto_bot не подключён — вы можете пропустить сообщения покупателей</span> <button class="btn tg-btn sm" type="button" id="tgLinkBtn">Подключить и подтвердить номер</button><span id="tgLinkBox"></span>'}</div>
     <div class="acct-row">${me&&me.phone_verified?ok+' <span>Телефон <strong>'+esc(me.verified_phone||me.phone||"")+'</strong> подтверждён через Telegram — покупатели видят этот номер, можно писать сообщения</span>':no+' <span>Номер телефона не подтверждён — писать сообщения нельзя. Подтвердите кнопкой «Поделиться номером» в боте: номер должен совпадать с Telegram</span> <button class="btn tg-btn sm" type="button" id="pvBtn">Подтвердить</button>'}</div>
     <div id="acctExt"></div></section>`}
 async function acctRefresh(){if(!user)return false;try{const {data}=await sb.rpc("my_profile");if(!data||!data.id)return false;
@@ -1423,7 +1423,7 @@ async function acctRefresh(){if(!user)return false;try{const {data}=await sb.rpc
   const now=JSON.stringify([tgLinked(),me.phone,me.phone_verified,me.verified_phone]);const box=$("#acctBox");
   if(box&&was!==now){const ext=$("#acctExt")&&$("#acctExt").innerHTML;box.outerHTML=accountBlock();if(ext&&$("#acctExt"))$("#acctExt").innerHTML=ext;toast("Статус подключений обновлён")}
   return was!==now}catch(_){return false}}
-let acctTimer=null;function acctWatch(ms){clearInterval(acctTimer);const end=Date.now()+(ms||300000);acctTimer=setInterval(async()=>{if(Date.now()>end||!$("#acctBox")){clearInterval(acctTimer);return}if(await acctRefresh())clearInterval(acctTimer)},3000)}
+let acctTimer=null;function acctWatch(ms){clearInterval(acctTimer);const end=Date.now()+(ms||300000);acctTimer=setInterval(async()=>{if(Date.now()>end||!$("#acctBox")){clearInterval(acctTimer);return}await acctRefresh();if(tgLinked()&&me&&me.phone_verified)clearInterval(acctTimer)},3000)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("#acctBox"))acctRefresh()});
 function tgNotifyBlock(){
   return tgLinked()?`<p class="note" style="margin:0">🔔 Новые объявления по отмеченным поискам приходят в Telegram-бот @abisto_bot.</p>`
@@ -1435,7 +1435,7 @@ async function tgLink(){
   try{r=await (await fetch(CFG.url+"/functions/v1/tg",{method:"POST",headers:{"Content-Type":"application/json",apikey:CFG.anonKey,Authorization:"Bearer "+(session&&session.access_token)},body:JSON.stringify({action:"link_start"})})).json()}catch(_){}
   b.disabled=false;
   if(!r.link){box.textContent="Не получилось. Попробуйте позже.";return}
-  box.innerHTML=`<a class="btn tg-btn sm" target="_blank" rel="noopener" href="${esc(r.link)}">Открыть бота</a> Нажмите «Старт» — статус обновится сам.`;acctWatch();
+  box.innerHTML=`<a class="btn tg-btn sm" target="_blank" rel="noopener" href="${esc(r.link)}">Открыть бота</a> Нажмите «Старт», затем «📱 Поделиться номером» — статус обновится сам.`;acctWatch();
 }
 function renderAllCats(){
   view().innerHTML=`<div class="page"><div class="toolbar"><h1>Все категории</h1></div><div class="allcat-grid">${CATS.map(c=>`<section class="allcat">
