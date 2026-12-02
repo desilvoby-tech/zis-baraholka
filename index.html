@@ -1697,7 +1697,7 @@ async function renderAd(id,fresh){
   }).catch(()=>{});
   const vw=view();
   vw.onclick=async e=>{
-    const t=e.target, id=t.id;
+    const t=e.target, id=t.id||((t.closest&&t.closest("button[id]"))||{}).id||"";
     const th=t.closest("[data-th]"); if(th){$("#mMain").src=photoUrl(photos[+th.dataset.th]);vw.querySelectorAll("[data-th]").forEach(b=>b.setAttribute("aria-current",b===th));return}
     if(id==="showPhone"){if(!user||user.id!==a.user_id)sb.rpc("track_phone",{ad:a.id}).then(()=>{},()=>{});$("#phoneBox").innerHTML=`<a class="btn" href="tel:${esc(a.phone.replace(/[^\d+]/g,""))}">${esc(a.phone)}</a>`}
     if(id==="writeSeller"||id==="barWrite"){if(needLogin())return;openChat(a)}
@@ -2493,7 +2493,7 @@ function wire(){
     const sd=t.closest("[data-ssdel]"); if(sd){await sb.from("saved_searches").delete().eq("id",sd.dataset.ssdel);renderFavs()}
     const ro=t.closest("[data-rmold]"); if(ro){draft.removed.push(draft.photos.splice(+ro.dataset.rmold,1)[0]);renderPicBox()}
     const rn=t.closest("[data-rmnew]"); if(rn){const [x]=draft.newFiles.splice(+rn.dataset.rmnew,1);URL.revokeObjectURL(x.preview);renderPicBox()}
-    if(id==="logout"){await sb.auth.signOut();toast("Вы вышли из аккаунта");location.hash="#"}
+    if(id==="logout"){try{await sb.auth.signOut({scope:"local"})}catch(_){}try{Object.keys(localStorage).filter(k=>/^sb-.*auth/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(_){}toast("Вы вышли из аккаунта");location.hash="#";setTimeout(()=>location.reload(),300);return}
     if(id==="notifOn"){const r=await Notification.requestPermission();toast(r==="granted"?"Уведомления включены":"Уведомления не разрешены");t.remove()}
     if(id==="gLogin"){const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});if(error){$("#lErr").textContent=errText(error);$("#lErr").hidden=false}}
     if(id==="tgLogin"){tgLogin();return}
