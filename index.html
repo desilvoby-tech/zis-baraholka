@@ -1881,7 +1881,7 @@ async function renderMy(){
   if(needLogin()) return;
   const shop=me&&me.shop_name;
   view().innerHTML=`<div class="page cab">
-    <div class="toolbar"><h1>Кабинет продавца</h1><a class="btn" href="#post">Подать объявление</a></div>
+    <div class="toolbar"><h1>Кабинет продавца</h1></div>
     <section class="box cab-stats"><div class="cab-sh"><h2 class="sub2">Статистика</h2><div class="chips">${[7,30].map(r=>`<button class="chip" data-range="${r}" aria-pressed="${myRange===r}">${r} дней</button>`).join("")}</div></div><div id="cabStats">${loadingBlock()}</div></section>
     <div class="tabs" id="cabTabs"></div>
     <div class="bulk" id="bulkBar" hidden></div>
@@ -2648,5 +2648,7 @@ function init(){if(v==="1")metrika();else if(v!=="0")show();
  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#geoBtn");if(b&&window.GEO)GEO.locate()})}
 if(document.body)init();else document.addEventListener("DOMContentLoaded",init)})();
 </script>
+<style id="fabCss">@media (max-width:860px){.kad-fab{font-size:14px!important;padding:8px 14px!important;gap:6px!important;border-radius:10px!important;transition:transform .25s ease,opacity .25s ease}.kad-fab span{font-size:18px!important}.kad-fab.fab-hide{transform:translateY(140%);opacity:0;pointer-events:none}}</style>
+<script>(function(){var y=window.scrollY||0;addEventListener("scroll",function(){var n=window.scrollY||0,f=document.querySelector(".kad-fab");if(f){if(n>y+6&&n>80)f.classList.add("fab-hide");else if(n<y-6||n<80)f.classList.remove("fab-hide")}y=n},{passive:true})})()</script>
 </body>
 </html>
