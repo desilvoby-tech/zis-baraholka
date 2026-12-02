@@ -206,7 +206,7 @@ function ask(g,how){css();var o=document.querySelector(".geob");if(o)o.remove();
   d.querySelector(".n").onclick=function(){set({skip:1,ts:Date.now()});d.remove();if(window.GEO_OTHER)window.GEO_OTHER()};
   var p=d.querySelector(".p");if(p)p.onclick=function(){p.textContent="Определяем…";navigator.geolocation.getCurrentPosition(function(pos){var r=nearest(pos.coords.latitude,pos.coords.longitude);if(r)ask(r,"gps");else{p.textContent="Не получилось"}},function(){p.textContent="Нет доступа"},{timeout:10000,maximumAge:600000})};
   document.body.appendChild(d)}
-window.GEO={cities:C.map(function(x){return x[0]}),get:get,set:function(region,city){set({region:region||"",city:city||"",ts:Date.now()})},nearest:nearest,
+window.GEO={cities:C.map(function(x){return x[0]}),get:get,ll:function(c){for(var i=0;i<C.length;i++)if(C[i][0]===c)return [C[i][1],C[i][2]];return null},km:km,set:function(region,city){set({region:region||"",city:city||"",ts:Date.now()})},nearest:nearest,
   start:function(){var s=get();if(s){if(!s.skip&&window.GEO_APPLY&&window.GEO_SILENT)window.GEO_SILENT(s);return}
     /* 01.12.2026: при входе — геолокация телефона/браузера. Рядом с городом (до 15 км) — ставим сразу;
        дальше — спрашиваем «Ваш город — X?»; не определили — город не подставляем, в полях подсказка «Введите город». */

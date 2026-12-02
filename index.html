@@ -772,6 +772,7 @@ header .search{overflow:visible}
 .grid:not(.list) .card .ctitle,.grid:not(.list) .card .av-t .ctitle{min-height:2.56em!important}
 /* плитки категорий: прокрутка мышью в стороны */
 .cat-scroll.drag{cursor:grabbing;user-select:none}.cat-scroll.drag *{pointer-events:none}
+.near-h{margin:26px 0 12px;font-size:20px}
 </style>
 </head>
 <body>
@@ -824,7 +825,7 @@ header .search{overflow:visible}
 
 <script src="/supabase-2.118.0.js"></script>
 <script src="config.js?v=10"></script>
-<script src="/geo.js?v=3"></script>
+<script src="/geo.js?v=4"></script>
 <link rel="stylesheet" href="/vertical.css?v=3">
 <script src="/vertical.js?v=4"></script>
 <script>
@@ -1510,9 +1511,31 @@ async function paintTop(){
 }
 function paintResults(){
   const box=$("#results"); if(!box) return;
+  if(!homeItems.length&&S.city&&!S.user&&layoutMode!=="map"){box.innerHTML=emptyBlock("В г. "+S.city+" пока нет объявлений","Ниже — объявления из ближайших городов.")+'<div id="nearBox"></div>';paintNear();return}
   if(!homeItems.length){box.innerHTML=anyFilter(S)||S.user?emptyBlock("Ничего не найдено","Попробуйте изменить запрос, убрать часть фильтров или выбрать другой регион."):emptyBlock("Здесь пока нет объявлений","Продайте ненужное или найдите нужное по всей Беларуси.",'<a class="btn" href="#post">Подать объявление</a>');return}
   if(layoutMode==="map"){paintMap(box);return}
-  box.innerHTML=grid(homeItems,layoutMode==="list")+(homeItems.length<homeTotal?`<div class="more"><button class="btn sec" id="loadMore">Показать ещё</button></div>`:"");
+  box.innerHTML=grid(homeItems,layoutMode==="list")+(homeItems.length<homeTotal?`<div class="more"><button class="btn sec" id="loadMore">Показать ещё</button></div>`:'<div id="nearBox"></div>');
+  if(homeItems.length>=homeTotal) paintNear();
+}
+/* 02.12.2026: выбран город (или определён по GPS) и объявления в нём закончились — дальше все остальные, сначала ближайшие */
+let nearKey="", nearItems=[], nearShown=0;
+async function paintNear(){
+  const nb=$("#nearBox"); if(!nb||!S.city||S.user||!window.GEO) return;
+  const base=GEO.ll(S.city); if(!base) return;
+  const key=JSON.stringify({...S,city:"",region:""})+"|"+S.city;
+  if(key!==nearKey){
+    nearKey=key; nearItems=[]; nearShown=0; nb.innerHTML=loadingBlock();
+    try{
+      const r=await search({...S,city:"",region:""},0,400); if(key!==nearKey) return;
+      const d=c=>{const ll=GEO.ll(c);return ll?GEO.km(base[0],base[1],ll[0],ll[1]):1e6};
+      nearItems=(r.items||[]).filter(a=>a.city!==S.city).map(a=>({a,d:d(a.city)})).sort((x,y)=>x.d-y.d||(new Date(y.a.created_at)-new Date(x.a.created_at))).map(x=>x.a);
+    }catch(_){nearItems=[]}
+    nearShown=Math.min(PAGE,nearItems.length);
+  }
+  const box=$("#nearBox"); if(!box) return;
+  if(!nearItems.length){box.innerHTML="";return}
+  box.innerHTML=`<h2 class="sub2 near-h">Объявления в других городах — сначала ближайшие к г. ${esc(S.city)}</h2>${grid(nearItems.slice(0,nearShown),layoutMode==="list")}${nearShown<nearItems.length?'<div class="more"><button class="btn sec" id="nearMore">Показать ещё</button></div>':""}`;
+  const b=$("#nearMore"); if(b) b.onclick=()=>{nearShown=Math.min(nearShown+PAGE,nearItems.length);paintNear()};
 }
 /* ---- карта объявлений: Яндекс Карты (API 2.1), запасной вариант — Leaflet + OpenStreetMap ---- */
 let leafletP=null, ymapsP=null, mapObj=null;
@@ -1538,6 +1561,7 @@ const geoCache=lsGet("zis-geo",{});
 let geoLast=0;
 async function geoCity(city){
   if(geoCache[city]) return geoCache[city];
+  if(window.GEO&&GEO.ll(city)) return GEO.ll(city);
   const wait=Math.max(0,geoLast+1100-Date.now()); geoLast=Date.now()+wait; if(wait) await new Promise(r=>setTimeout(r,wait));
   try{
     const r=await (await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=by&accept-language=ru&q="+encodeURIComponent(city+", Беларусь"))).json();
@@ -1558,11 +1582,15 @@ async function paintMap(box){
     m=mapObj=L.map("adMap").setView([53.7,27.9],6);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap"}).addTo(m);
   }
-  const by={}; homeItems.forEach(a=>(by[a.city]=by[a.city]||[]).push(a));
+  /* 02.12.2026: на карте — все найденные объявления, а не только первая страница */
+  let all=homeItems;
+  if(homeItems.length<homeTotal){try{const r=await search(S,0,Math.min(homeTotal,1000));if(r&&r.items&&r.items.length>all.length)all=r.items}catch(_){}}
+  if(mapObj!==m) return;
+  const by={}; all.forEach(a=>(by[a.city]=by[a.city]||[]).push(a));
   const cities=Object.keys(by), pts=[]; let done=0;
   for(const c of cities){
     const ll=await geoCity(c); if(mapObj!==m) return;
-    done++; const nt=$("#mapNote"); if(nt) nt.textContent=done<cities.length?`Ставим точки: ${done} из ${cities.length}…`:`Показано ${homeItems.length} из ${homeTotal} объявлений. Города без точки на карте не показаны.`;
+    done++; const nt=$("#mapNote"); if(nt) nt.textContent=done<cities.length?`Ставим точки: ${done} из ${cities.length}…`:`На карте ${all.length} из ${homeTotal} объявлений.`;
     if(!ll) continue; pts.push(ll);
     const list=by[c].slice(0,6).map(a=>`<a href="#ad/${a.id}">${esc(a.title)}</a> — ${a.price_type==="fixed"&&a.price!=null?esc(String(a.price))+"\u00a0ƃ":a.price_type==="free"?"даром":"договорная"}`).join("<br>");
     const html=`<b>${esc(c)}</b> · ${by[c].length}<br>${list}`;
