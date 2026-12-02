@@ -2272,6 +2272,21 @@ function bindAdmBar(){
     const bn=t.closest("[data-admban]");if(bn){const [id,v]=bn.dataset.admban.split("|");if(v==="1"&&!confirm("Заблокировать пользователя? Все его активные объявления будут скрыты, он не сможет подавать объявления и писать сообщения."))return;const {error}=await sb.rpc("admin_ban",{p_user:id,p_ban:v==="1"});toast(error?errText(error):v==="1"?"Пользователь заблокирован":"Пользователь разблокирован");loadCatCounts();renderAdmin();return}
   };
 }
+/* 02.12.2026: включение продвижения. Сначала функция на сервере promo_activate; если её нет — то же самое напрямую в таблицах. */
+async function promoActivate(id){
+  const {error}=await sb.rpc("promo_activate",{p_order:id});
+  if(!error) return "";
+  const {data:o,error:e1}=await sb.from("promo_orders").select("*").eq("id",id).maybeSingle();
+  if(e1||!o) return errText(e1||error);
+  const days=/3/.test(o.kind)?3:7, top=/^(top|vip)/.test(o.kind), hl=/^(hl|vip)/.test(o.kind);
+  const {data:cur}=await sb.from("ad_promos").select("*").eq("ad_id",o.ad_id).maybeSingle();
+  const now=Date.now(), ext=v=>new Date(Math.max(now,v?new Date(v).getTime():0)+days*864e5).toISOString();
+  const row={ad_id:o.ad_id,top_until:top?ext(cur&&cur.top_until):(cur&&cur.top_until)||null,hl_until:hl?ext(cur&&cur.hl_until):(cur&&cur.hl_until)||null};
+  const {error:e2}=await sb.from("ad_promos").upsert(row,{onConflict:"ad_id"});
+  if(e2) return errText(error)+" / "+errText(e2);
+  const {error:e3}=await sb.from("promo_orders").update({status:"active"}).eq("id",id);
+  return e3?errText(e3):"";
+}
 async function renderAdminPR(){
   view().innerHTML=`<div class="page"><div class="toolbar"><h1>Заявки на продвижение</h1></div><div id="promoList">${loadingBlock()}</div><div class="toolbar"><h1>Жалобы</h1></div><div id="repList">${loadingBlock()}</div></div>`;
   sb.from("promo_orders").select("*, ads(id,title)").eq("status","pending").order("created_at",{ascending:false}).then(({data:po,error:pe})=>{const b=$("#promoList");if(!b)return;if(pe){b.innerHTML=emptyBlock("Ошибка",esc(errText(pe)));return}
@@ -2291,8 +2306,8 @@ async function renderAdminPR(){
         if(!e2&&up&&up.length)toast("Объявление снято с публикации");else toast("Не удалось удалить: "+errText(error||e2||{message:"нет прав"}))}
       loadCatCounts();renderAdmin();return}
     const rp=e.target.closest("[data-repdel]"); if(rp){await sb.from("reports").delete().eq("id",rp.dataset.repdel);renderAdmin()}
-    const pa=e.target.closest("[data-poact]"); if(pa){const {error}=await sb.rpc("promo_activate",{p_order:+pa.dataset.poact});toast(error?errText(error):"Продвижение включено");PROMO.at=0;renderAdmin()}
-    const pc=e.target.closest("[data-pocancel]"); if(pc){const {error}=await sb.rpc("promo_cancel",{p_order:+pc.dataset.pocancel});toast(error?errText(error):"Заявка отменена");renderAdmin()}
+    const pa=e.target.closest("[data-poact]"); if(pa){pa.disabled=true;pa.textContent="Включаем…";const err=await promoActivate(+pa.dataset.poact);toast(err?"Не удалось включить: "+err:"Продвижение включено");PROMO.at=0;loadPromos(true).catch(()=>{});renderAdmin();return}
+    const pc=e.target.closest("[data-pocancel]"); if(pc){if(!confirm("Отменить заявку на продвижение?"))return;let {error}=await sb.rpc("promo_cancel",{p_order:+pc.dataset.pocancel});if(error){const r=await sb.from("promo_orders").update({status:"cancelled"}).eq("id",+pc.dataset.pocancel).select("id");error=r.error||(r.data&&r.data.length?null:{message:"нет прав"})}toast(error?"Не удалось отменить: "+errText(error):"Заявка отменена");renderAdmin();return}
   };
 }
 
