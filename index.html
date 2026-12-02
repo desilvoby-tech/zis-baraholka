@@ -2406,7 +2406,7 @@ function wire(){
   {const u=new URLSearchParams(location.search).get("q");if(u){S.q=u.slice(0,100);$("#q").value=S.q}}
   $("#searchForm").addEventListener("submit",e=>{e.preventDefault();S.q=$("#q").value.trim();S.region=$("#regionTop").value;S.city="";S.user="";goHome()});
   /* 02.12.2026: логотип — всегда на главную, со сбросом поиска и фильтров */
-  document.addEventListener("click",e=>{const lg=e.target.closest&&e.target.closest("a.logo");if(!lg)return;e.preventDefault();e.stopPropagation();toggleMega(false);const r=S.region,c=S.city;S={...freshFilters(),region:r,city:c};const q=$("#q");if(q)q.value="";if(location.hash&&location.hash!=="#")location.hash="#";else goHome();scrollTo({top:0,behavior:"smooth"})},true);
+  document.addEventListener("click",e=>{const hm=e.target.closest&&e.target.closest('nav.bottomnav a[data-nav="home"]');if(hm&&location.pathname!=="/"&&location.pathname!=="/index.html"){e.preventDefault();e.stopPropagation();location.href="/";return}const lg=e.target.closest&&(e.target.closest("a.logo")||hm);if(!lg)return;e.preventDefault();e.stopPropagation();toggleMega(false);const r=S.region,c=S.city;S={...freshFilters(),region:r,city:c};const q=$("#q");if(q)q.value="";if(location.hash&&location.hash!=="#")location.hash="#";else goHome();scrollTo({top:0,behavior:"smooth"})},true);
   /* 02.12.2026: плитки категорий на компьютере — колесо мыши и перетаскивание листают в стороны */
   {const sc=document.querySelector("#catsBar .cat-scroll");if(sc){
     sc.addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&sc.scrollWidth>sc.clientWidth){const max=sc.scrollWidth-sc.clientWidth;if((e.deltaY<0&&sc.scrollLeft>0)||(e.deltaY>0&&sc.scrollLeft<max)){e.preventDefault();sc.scrollLeft+=e.deltaY}}},{passive:false});
