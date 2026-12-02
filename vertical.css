@@ -80,3 +80,45 @@ body.vert-page #catsBar{display:none!important}
 .vtile img{align-self:flex-end;width:84px;height:84px;object-fit:contain;margin:-4px -4px -6px 0}
 .vtiles5 .vtile img{width:118px;height:118px}
 @media(max-width:640px){.vtiles5,.vtiles8{grid-template-columns:repeat(3,1fr)}.vtile{min-height:0!important;padding:8px 6px;align-items:center;justify-content:flex-start;flex-direction:column-reverse;gap:6px;background:none;text-align:center;font-weight:500;font-size:12.5px!important}.vtile img,.vtiles5 .vtile img{width:96px;height:96px;margin:0;align-self:center}.vtiles8{margin-top:0}}
+/* 02.12.2026: плитки как на главной (название сверху, картинка снизу справа), фон под картинку */
+.vt2grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.vt2{position:relative;display:block;height:120px;border-radius:24px;background:#f2f3f5;overflow:hidden;color:var(--ink,#1F2430);text-decoration:none;transition:transform .15s}
+.vt2:active{transform:scale(.97)}
+.vt2 .t{position:absolute;z-index:1;left:14px;top:12px;right:12px;font-size:15px;font-weight:600;line-height:1.18;overflow-wrap:anywhere;hyphens:auto}
+.vt2 img.ph{position:absolute;right:-6px;bottom:-8px;width:84px;height:84px;object-fit:contain}
+.vt2 svg.ph{position:absolute;right:12px;bottom:12px;width:46px;height:46px;color:#00A0D6}
+.vt2auto{margin-top:4px}
+.vm-only{display:none}
+.vsave{display:flex;align-items:center;gap:14px;border:1.5px solid #E2E5EA;border-radius:16px;padding:12px 14px;text-decoration:none;color:#1F2430;font-size:15px}
+.vsave b{font-size:24px;color:#9AA1AE;font-weight:400}
+.vsave-ph{display:flex;flex:none}.vsave-ph img{width:46px;height:46px;border-radius:12px;object-fit:cover;background:#f2f3f5;border:2px solid #fff;margin-left:-14px}.vsave-ph img:first-child{margin-left:0}
+@media(max-width:640px){
+  .vm-only{display:block}
+  .vre .vhero,.vauto .vsubnav,.vauto .vsearch,.vauto .vsearch+*{}
+  .vre .vhero{display:none}
+  .vauto .vsubnav{display:none}
+  .vauto section.vsec:has(.vsearch){display:none}
+  .vt2grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .vt2{height:112px;border-radius:20px}
+  .vt2 .t{font-size:14px;left:11px;top:10px;right:8px}
+  .vt2 img.ph{width:74px;height:74px;right:-6px;bottom:-8px}
+  .vt2 svg.ph{width:40px;height:40px;right:10px;bottom:10px}
+  .vm-h1{font-size:24px;font-weight:800;margin:4px 0 0}
+  .vm-top{display:flex;align-items:center;gap:14px;padding:4px 0 10px}.vm-top h1{flex:1;font-size:22px;margin:0}
+  .vm-back{color:#1F2430;display:grid;place-items:center}
+  .vm-flt{width:48px;height:48px;border:0;border-radius:14px;background:#F1F3F6;display:grid;place-items:center;color:#1F2430}
+  .vm-box{background:#E8F7FD;border-radius:22px;padding:16px;margin:0 -16px;display:grid;gap:10px}
+  .vm-box h2{margin:0 0 4px;font-size:22px}
+  .vm-city{display:flex;align-items:center;gap:6px;font-weight:700;font-size:18px}
+  .vm-city select,.vm-city .cb input{border:0!important;background:transparent!important;font:700 18px inherit!important;padding:4px 0!important;box-shadow:none!important}
+  .vm-f{display:block;background:#fff;border-radius:12px}
+  .vm-f select,.vm-f .cb input{width:100%;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='%236B7385' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;appearance:none;-webkit-appearance:none;padding:14px 40px 14px 14px;font:500 16px inherit;color:#1F2430;outline:none}
+  .vm-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .vm-price{display:grid;grid-template-columns:1fr 1fr 64px;background:#fff;border-radius:12px;overflow:hidden}
+  .vm-price input{border:0;border-right:1px solid #E6E8EC;padding:14px;font:500 16px inherit;min-width:0;outline:none}
+  .vm-price span{display:grid;place-items:center;font-weight:600}
+  .vm-go{border:0;border-radius:12px;background:#00B4EE;color:#fff;font:800 17px inherit;padding:15px;cursor:pointer}
+  .vm-map{border:0;background:none;color:#0098CC;font:700 16px inherit;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px;cursor:pointer}
+  .vm-ausearch{margin-top:6px}.vm-ausearch .vlink{justify-self:start;font-size:16px}
+  .vsave{font-size:14px}
+}
