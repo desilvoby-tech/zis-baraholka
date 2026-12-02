@@ -180,6 +180,17 @@
     if(v){location.replace(PATHS[v]);return true}
     if(HOSTV){try{if(!S.cat&&!listMode)S.cat=VERTS[HOSTV].cat}catch(e){}if(!listMode&&plainHome()){show(HOSTV);return true}}
     document.body.classList.remove("vert-page");markTop();return false};
+  /* 02.12.2026: из категорий (плитки, меню «Категории») разделы Авто, Недвижимость, Услуги открывают свои страницы */
+  var CAT2V={realty:"re",auto:"auto",services:"uslugi"};
+  document.addEventListener("click",function(e){
+    var t=e.target;if(!t.closest)return;var c="";
+    var tile=t.closest("#catRow [data-cat]");if(tile)c=tile.dataset.cat;
+    var mh=t.closest("#mega a.mega-h[data-mgo]");if(mh&&!mh.dataset.msub)c=mh.dataset.mgo;
+    var ml=t.closest("#mega [data-mcat]");if(ml&&innerWidth>720)c=ml.dataset.mcat;
+    var k=CAT2V[c];if(!k)return;
+    e.preventDefault();e.stopPropagation();
+    if(location.pathname.replace(/\.html$/,"")===PATHS[k]){listMode=false;try{S=freshFilters();toggleMega(false)}catch(x){}goHome()}else location.href=PATHS[k];
+  },true);
   function init(){
     if(typeof CAT==="undefined"||!document.querySelector(".tb-links")){return setTimeout(init,60)}
     topLinks();logoName();markTop();
