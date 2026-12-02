@@ -141,7 +141,7 @@
     view().innerHTML='<div class="vpage vauto">'
      +'<div class="vsubnav">'+AUTO_TILES.map(function(x){return '<a href="#" data-ausub="'+E(x)+'">'+E(x)+'</a>'}).join("")+'</div>'
      +'<div class="vm-only"><h1 class="vm-h1">Авто и запчасти</h1></div>'
-     +'<section class="vt2grid vt2auto">'+vt('data-ausub="Легковые авто"',"Легковые авто","/img/auto/legkovye.webp?v=1","",AUTO_BG)+vt('data-aunew="1"',"Новые авто","/img/auto/legkovye.webp?v=1","",AUTO_BG)+AUTO_TILES.slice(1).map(function(x){return vt('data-ausub="'+E(x)+'"',E(x),AUTO_IMG[x]?"/img/auto/"+AUTO_IMG[x]+".webp?v=1":"","",AUTO_BG)}).join("")+vt('data-auall="1"',"Все категории →","","",AUTO_BG)+'</section>'
+     +'<section class="vt2grid vt2auto">'+vt('data-ausub="Легковые авто"',"Легковые авто","/img/auto/legkovye.webp?v=2","",AUTO_BG)+vt('data-aunew="1"',"Новые авто","/img/auto/legkovye.webp?v=2","",AUTO_BG)+AUTO_TILES.slice(1).map(function(x){return vt('data-ausub="'+E(x)+'"',E(x),AUTO_IMG[x]?"/img/auto/"+AUTO_IMG[x]+".webp?v=2":"","",AUTO_BG)}).join("")+vt('data-auall="1"',"Все категории →","","",AUTO_BG)+'</section>'
      +'<section class="vm-only vm-box vm-ausearch"><h2>Поиск авто</h2><label class="vm-f"><select id="auBrandM" aria-label="Марка">'+opts(fieldO("auto","brand").filter(function(b){return b!=="Другая"}),"Марка, модель",AU.brand)+'</select></label><button type="button" class="vlink" id="auMoreM">Все параметры</button><button type="button" class="vm-go" id="auGoM">Показать</button></section>'
      +'<section class="vsec"><h2>Популярные марки авто</h2><div class="vbrands">'+POP.map(function(b){return '<a href="#" data-aubrand="'+E(b)+'">'+E(b)+' <span class="cnt" data-bcnt="'+E(b)+'"></span></a>'}).join("")+'</div></section>'
      +'<section class="vsec"><h2>Поиск авто</h2><div class="vsearch">'
@@ -158,7 +158,7 @@
      +'<label class="vf"><select id="auCity" aria-label="Город">'+cityOpts(AU.city)+'</select></label>'
      +'</div><div class="vrow2"><button type="button" class="vlink" id="auMore">Больше фильтров</button><button type="button" class="vlink" id="auReset">Сбросить фильтры ×</button><span style="flex:1"></span><button type="button" class="vbtn" id="auGo">Показать</button></div></div></section>'
      +'<section class="vsec"><h2>Свежие объявления</h2><div id="vFresh">'+loadingBlock()+'</div></section></div>';
-    function tile(x){var im=AUTO_IMG[x];return '<a href="#" class="vtile" data-ausub="'+E(x)+'"><span>'+E(x)+'</span>'+(im?'<img src="/img/auto/'+im+'.webp?v=1" alt="" loading="lazy" width="256" height="256">':(AUTO_IC[x]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+AUTO_IC[x]+'</svg>':""))+'</a>'}
+    function tile(x){var im=AUTO_IMG[x];return '<a href="#" class="vtile" data-ausub="'+E(x)+'"><span>'+E(x)+'</span>'+(im?'<img src="/img/auto/'+im+'.webp?v=2" alt="" loading="lazy" width="256" height="256">':(AUTO_IC[x]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+AUTO_IC[x]+'</svg>':""))+'</a>'}
     function sel(id,k,list,ph,v){return '<label class="vf"><select id="'+id+'" data-auk="'+k+'" data-nocombo aria-label="'+E(ph)+'">'+opts(list,ph,v)+'</select></label>'}
     var upd=function(){count(auState(),$("#auGo"),$("#auGoM"))};upd();
     $("#auBrandM").onchange=function(e){AU.brand=e.target.value;var b=$("#auBrand");if(b)b.value=AU.brand;upd()};
@@ -190,7 +190,7 @@
      +'<label class="vsvf"><span>Бюджет, до</span><select id="svMax" data-nocombo>'+opts([["50","50 ƃ"],["100","100 ƃ"],["300","300 ƃ"],["500","500 ƃ"],["1000","1 000 ƃ"]],"Любой",SV.max)+'</select></label>'
      +'<button type="button" class="vbtn" id="svGo">'+IC.search+' Найти мастера</button></div>'
      +'<p class="vh-note"><a href="#post">Разместите объявление</a>, если вы сами специалист и готовы помогать</p></div></section>'
-     +'<section class="vt2grid">'+SV_TOP.map(function(x){return vt('data-svsub="'+E(x[0])+'"',E(x[0]),x[0]==="Услуги для авто"?"/img/auto/uslugi.webp?v=1":"",x[1],x[0]==="Услуги для авто"?AUTO_BG:"")}).join("")+'<a href="#" class="vt2" id="svAll"><span class="t">Все услуги →</span></a></section>'
+     +'<section class="vt2grid">'+SV_TOP.map(function(x){return vt('data-svsub="'+E(x[0])+'"',E(x[0]),x[0]==="Услуги для авто"?"/img/auto/uslugi.webp?v=2":"",x[1],x[0]==="Услуги для авто"?AUTO_BG:"")}).join("")+'<a href="#" class="vt2" id="svAll"><span class="t">Все услуги →</span></a></section>'
      +'<div class="vsvcols"><section class="vsec"><h2>Свежие объявления в Услугах</h2><div id="vFresh">'+loadingBlock()+'</div></section>'
      +'<aside class="vsec vpop"><h2>Популярные запросы</h2>'+["Переезды и грузчики","Репетитор по математике","Репетитор по английскому языку","Маникюр","Мастер на час","Ремонт стиральных машин","Сантехник","Электрик","Уборка квартир","Ремонт телефонов"].map(function(x){return '<button type="button" data-svq="'+E(x)+'">'+E(x)+'</button>'}).join("")+'</aside></div></div>';
     $("#svQ").oninput=function(e){SV.q=e.target.value};
