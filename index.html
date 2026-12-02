@@ -2094,6 +2094,7 @@ async function renderChat(id){
   const {data:c}=await sb.from("conversations").select("*, ads(id,title,photos,price,price_type,cat,status)").eq("id",id).maybeSingle();
   if(!c){view().innerHTML=emptyBlock("Диалог не найден","",'<a class="btn sec" href="#msgs">К сообщениям</a>');return}
   chatConv=c; const otherId=c.buyer_id===user.id?c.seller_id:c.buyer_id; const o=(await profiles([otherId]))[otherId]||{name:"Пользователь"};
+  chatPeople={[otherId]:{...o,role:c.buyer_id===otherId?"покупатель":"продавец"},[user.id]:{...(me||{name:"Вы"}),role:c.buyer_id===user.id?"покупатель":"продавец"}};
   view().innerHTML=`<div class="page"><div class="crumbs"><a href="#msgs">← Все сообщения</a></div><div class="chat">
     <div class="chathead"><a href="#user/${esc(otherId)}">${avatarHtml(o)}</a><div style="min-width:0;flex:1"><a href="#user/${esc(otherId)}" style="font-weight:700;text-decoration:none">${esc(o.name)}</a>
       <div class="note" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.ads?`<a class="link" href="#ad/${c.ads.id}">${esc(c.ads.title)}</a> · ${fmtPrice(c.ads).replace(/class="price[^"]*"/,"")}`:esc(c.ad_title||"Объявление удалено")}</div></div></div>
@@ -2106,7 +2107,7 @@ async function renderChat(id){
   (ms||[]).forEach(appendMsg);
   markRead(c.id);
   try{const dr=sessionStorage.getItem("chatDraft");if(dr){$("#chatText").value=dr;sessionStorage.removeItem("chatDraft")}}catch(_){}
-  $("#chatText").focus();
+  if(innerWidth>860)$("#chatText").focus();
   phoneGate($("#chatForm"));
 }
 /* 02.12.2026: писать сообщения могут только с подтверждённым номером — подтверждение через Telegram-бота («Поделиться номером») */
@@ -2123,12 +2124,16 @@ async function phoneGate(form,force){
     window.open(r.link,"_blank");m.innerHTML='Откройте бота, нажмите «Старт», затем «📱 Поделиться номером». <a class="link" href="'+esc(r.link)+'" target="_blank" rel="noopener">Открыть бота</a><br>Ждём подтверждения…';
     const t0=Date.now();const tick=async()=>{if(!g.isConnected)return;if(await phoneOk()){g.remove();form.hidden=false;$("#chatText")&&$("#chatText").focus();toast("Номер подтверждён");return}if(Date.now()-t0<5*60e3)setTimeout(tick,3000);else m.textContent="Время вышло — нажмите кнопку ещё раз."};setTimeout(tick,3000)};
 }
+let chatPeople={};
 function appendMsg(m){
   const box=$("#msgs"); if(!box||document.getElementById("m"+m.id)) return;
   const hint=box.querySelector("p.note"); if(hint) hint.remove();
-  const el=document.createElement("div"); el.className="msg"+(m.sender_id===user.id?" me":""); el.id="m"+m.id;
+  const mine=m.sender_id===user.id, w=chatPeople[m.sender_id]||{name:mine?"Вы":"Пользователь"};
+  const row=document.createElement("div"); row.className="crow"+(mine?" me":""); row.id="m"+m.id;
+  row.innerHTML=avatarHtml(w,"cav")+`<div class="ccol"><div class="cnm">${esc(mine?"Вы":(w.shop_name||w.name||"Пользователь"))}${w.role?` <i>· ${w.role}</i>`:""}</div></div>`;
+  const el=document.createElement("div"); el.className="msg"+(mine?" me":"");
   el.textContent=m.body; const t=document.createElement("time"); t.textContent=fmtDate(m.created_at); el.appendChild(t);
-  box.appendChild(el); box.scrollTop=box.scrollHeight;
+  row.querySelector(".ccol").appendChild(el); box.appendChild(row); box.scrollTop=box.scrollHeight;
 }
 async function markRead(convId){await sb.from("messages").update({read_at:new Date().toISOString()}).eq("conversation_id",convId).neq("sender_id",user.id).is("read_at",null);refreshUnread()}
 async function sendMsg(e){
@@ -2654,5 +2659,35 @@ if(document.body)init();else document.addEventListener("DOMContentLoaded",init)}
 </script>
 <style id="fabCss">@media (max-width:860px){.kad-fab{font-size:14px!important;padding:8px 14px!important;gap:6px!important;border-radius:10px!important;transition:transform .25s ease,opacity .25s ease}.kad-fab span{font-size:18px!important}.kad-fab.fab-hide{transform:translateY(140%);opacity:0;pointer-events:none}}</style>
 <script>(function(){var y=window.scrollY||0;addEventListener("scroll",function(){var n=window.scrollY||0,f=document.querySelector(".kad-fab");if(f){if(n>y+6&&n>80)f.classList.add("fab-hide");else if(n<y-6||n<80)f.classList.remove("fab-hide")}y=n},{passive:true})})()</script>
+<style id="chatCss">
+.chat{height:min(60vh,600px);min-height:320px}
+.msgs{gap:10px;padding:12px}
+.crow{display:flex;gap:8px;align-items:flex-end}
+.crow.me{flex-direction:row-reverse}
+.crow .avatar.cav{width:32px;height:32px;min-width:32px;font-size:14px;flex:none}.crow .avatar.cav img{width:100%;height:100%;object-fit:cover}.crow.me .avatar.cav{background:#E8EEF9;color:#3D6CC0}
+.crow .ccol{display:flex;flex-direction:column;min-width:0;max-width:78%}
+.crow.me .ccol{align-items:flex-end}
+.crow .cnm{font-size:12px;font-weight:700;color:var(--ink);margin:0 4px 3px}
+.crow .cnm i{font-style:normal;font-weight:600;color:var(--muted)}
+.crow .msg{max-width:100%;align-self:auto;font-size:15px;padding:7px 11px}
+.chatform{padding:8px}.chatform textarea{min-height:40px}
+@media (max-width:860px){
+  .chat{height:calc(100dvh - 230px);min-height:280px}
+  html.chat-typing header,html.chat-typing .bottomnav,html.chat-typing .crumbs,html.chat-typing .kad-fab,html.chat-typing footer{display:none!important}
+  html.chat-typing #view>.page{padding-top:4px!important;padding-bottom:0!important}
+  html.chat-typing .chat{height:var(--chat-h,60vh)!important;min-height:0!important;border-radius:10px}
+  html.chat-typing .chathead{padding:6px 10px}
+  html.chat-typing body{overflow:hidden}
+}
+</style>
+<script>(function(){
+  function fit(){var vv=window.visualViewport,h=vv?vv.height:innerHeight;document.documentElement.style.setProperty("--chat-h",Math.max(200,h-12)+"px");var c=document.querySelector(".chat");if(c)window.scrollTo(0,c.getBoundingClientRect().top+scrollY-6);var b=document.getElementById("msgs");if(b)b.scrollTop=b.scrollHeight}
+  function on(){if(innerWidth>860)return;document.documentElement.classList.add("chat-typing");fit();setTimeout(fit,250);setTimeout(fit,600)}
+  function off(){document.documentElement.classList.remove("chat-typing")}
+  document.addEventListener("focusin",function(e){if(e.target&&e.target.id==="chatText")on()});
+  document.addEventListener("focusout",function(e){if(e.target&&e.target.id==="chatText")setTimeout(function(){if(document.activeElement&&document.activeElement.id==="chatText")return;off()},150)});
+  if(window.visualViewport)visualViewport.addEventListener("resize",function(){if(document.documentElement.classList.contains("chat-typing"))fit()});
+  addEventListener("hashchange",off);
+})()</script>
 </body>
 </html>
