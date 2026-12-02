@@ -1178,7 +1178,7 @@ async function uploadPhoto(file,withThumb=true){
   return base;
 }
 function removePhotos(bases){const paths=bases.flatMap(b=>[b+".jpg",b+"_t.jpg"]);if(paths.length) sb.storage.from("photos").remove(paths).catch(()=>{})}
-function needLogin(){if(user) return false;sessionStorage.setItem("zis-after-login",location.hash);location.hash="#login";return true}
+function needLogin(){if(user) return false;sessionStorage.setItem("zis-after-login",location.hash||"#");sessionStorage.setItem("zis-after-path",location.pathname);location.hash="#login";return true}
 
 /* ================= ПОИСК ================= */
 let S=freshFilters();
@@ -2594,9 +2594,12 @@ async function onAuth(session,first){
     const {data:adm}=await sb.from("admins").select("user_id").eq("user_id",user.id).maybeSingle(); isAdmin=!!adm;
   } else {me=null;isAdmin=false}
   paintMe();
+  if(first&&user&&!recoveryMode){const to=sessionStorage.getItem("zis-after-login"),pth=sessionStorage.getItem("zis-after-path");
+    if(to!==null&&(!location.hash||location.hash==="#"||/^#(login|register)/.test(location.hash))){sessionStorage.removeItem("zis-after-login");sessionStorage.removeItem("zis-after-path");
+      if(pth&&pth!==location.pathname){location.replace(pth+to);return}location.hash=to}}
   if(first){if(user){await loadFavs();syncFavButtons();refreshUnread();subscribeMessages()}return}
   if(prev!==(user&&user.id)){await loadFavs();refreshUnread();subscribeMessages();
-    if(user&&currentView()==="login"&&!recoveryMode){const to=sessionStorage.getItem("zis-after-login")||"#my";sessionStorage.removeItem("zis-after-login");location.hash=to}
+    if(user&&currentView()==="login"&&!recoveryMode){const to=sessionStorage.getItem("zis-after-login")||"#my",pth=sessionStorage.getItem("zis-after-path");sessionStorage.removeItem("zis-after-login");sessionStorage.removeItem("zis-after-path");if(pth&&pth!==location.pathname){location.href=pth+to;return}location.hash=to}
     else route();}
 }
 
@@ -2623,6 +2626,7 @@ fetch("https://api.nbrb.by/exrates/rates/431").then(r=>r.json()).then(j=>{if(j&&
   wire(); renderCats(); loadCatCounts();
   const {data:{session}}=await sb.auth.getSession();
   user=session?session.user:null;
+  addEventListener("hashchange",e=>{try{const o=new URL(e.oldURL),n=location.hash;if(/^#(login|register)/.test(n)&&!/^#(login|register)/.test(o.hash)&&!user){sessionStorage.setItem("zis-after-login",o.hash||"#");sessionStorage.setItem("zis-after-path",o.pathname)}}catch(_){}});
   meReady=onAuth(session,true);
   route();
   sb.auth.onAuthStateChange((ev,s)=>{if(ev==="PASSWORD_RECOVERY"){recoveryMode=true;location.hash="#login";setTimeout(renderLogin,60)}if(ev==="SIGNED_IN"||ev==="SIGNED_OUT"||ev==="USER_UPDATED")setTimeout(()=>onAuth(s),0)});
