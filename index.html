@@ -1414,13 +1414,13 @@ function accountBlock(){const ok='<span style="color:#1a7f37;font-weight:700">�
   return `<section class="box acct" id="acctBox"><h2 class="sub2">Подключено к аккаунту</h2>
     <div class="acct-row">${ok} <span>Вы вошли через: <strong>${loginMethod()}</strong></span></div>
     <div class="acct-row">${tgLinked()?ok+' <span>Telegram-бот <strong>@abisto_bot</strong> подключён — сообщения покупателей и новые объявления по поискам приходят в бот</span>':no+' <span>Telegram-бот @abisto_bot не подключён — вы можете пропустить сообщения покупателей</span> <button class="btn tg-btn sm" type="button" id="tgLinkBtn">Подключить</button><span id="tgLinkBox"></span>'}</div>
-    <div class="acct-row">${me&&me.phone?ok+' <span>Телефон для покупателей: <strong>'+esc(me.phone)+'</strong></span>':no+' <span>Телефон не указан — покупатели не смогут позвонить</span> <a class="btn sec sm" href="#profile">Указать</a>'}</div>
-    <div class="acct-row">${me&&me.phone_verified?ok+' <span>Номер подтверждён'+(me.verified_phone?': <strong>'+esc(me.verified_phone)+'</strong>':'')+' — можно писать сообщения</span>':no+' <span>Номер не подтверждён — писать сообщения нельзя</span> <button class="btn tg-btn sm" type="button" id="pvBtn">Подтвердить</button>'}</div>
+    <div class="acct-row">${me&&me.phone_verified?ok+' <span>Телефон <strong>'+esc(me.verified_phone||me.phone||"")+'</strong> подтверждён через Telegram — покупатели видят этот номер, можно писать сообщения</span>':no+' <span>Номер телефона не подтверждён — писать сообщения нельзя. Подтвердите кнопкой «Поделиться номером» в боте: номер должен совпадать с Telegram</span> <button class="btn tg-btn sm" type="button" id="pvBtn">Подтвердить</button>'}</div>
     <div id="acctExt"></div></section>`}
 async function acctRefresh(){if(!user)return false;try{const {data}=await sb.rpc("my_profile");if(!data||!data.id)return false;
   try{const r=await sb.rpc("my_phone_ok");if(!r.error)data.phone_verified=!!r.data}catch(_){}
-  const was=JSON.stringify([tgLinked(),me&&me.phone,me&&me.phone_verified]);me=data;profCache.set(me.id,me);
-  const now=JSON.stringify([tgLinked(),me.phone,me.phone_verified]);const box=$("#acctBox");
+  try{const v=await sb.from("profiles").select("phone,verified_phone").eq("id",user.id).maybeSingle();if(v.data){data.verified_phone=v.data.verified_phone;data.phone=v.data.phone}}catch(_){}
+  const was=JSON.stringify([tgLinked(),me&&me.phone,me&&me.phone_verified,me&&me.verified_phone]);me=data;profCache.set(me.id,me);
+  const now=JSON.stringify([tgLinked(),me.phone,me.phone_verified,me.verified_phone]);const box=$("#acctBox");
   if(box&&was!==now){const ext=$("#acctExt")&&$("#acctExt").innerHTML;box.outerHTML=accountBlock();if(ext&&$("#acctExt"))$("#acctExt").innerHTML=ext;toast("Статус подключений обновлён")}
   return was!==now}catch(_){return false}}
 let acctTimer=null;function acctWatch(ms){clearInterval(acctTimer);const end=Date.now()+(ms||300000);acctTimer=setInterval(async()=>{if(Date.now()>end||!$("#acctBox")){clearInterval(acctTimer);return}if(await acctRefresh())clearInterval(acctTimer)},3000)}
