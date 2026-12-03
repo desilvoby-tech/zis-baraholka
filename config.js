@@ -9,6 +9,55 @@ window.ZIS_CONFIG = {
   mailru: true
 };
 
+/* antibot (03.12.2026, ЗАМ): Cloudflare Turnstile «Проверка, что вы не робот» перед письмами входа, регистрации и сброса пароля.
+   Ключ сайта — виджет «abisto-vhod» в Cloudflare (аккаунт primerakc). Проверку на сервере включает GOTRUE_SECURITY_CAPTCHA_* в abisto-auth.
+   Нужен challenges.cloudflare.com в CSP index.html (script-src, frame-src). Чтобы отключить — удалить этот блок. */
+(function(){try{
+  var SITEKEY="0x4AAAAAAGd9vNIbAqrGE_V6";
+  window.ZIS_CONFIG.turnstileSiteKey=SITEKEY;
+  var apiP=null;
+  function loadApi(){
+    if(window.turnstile)return Promise.resolve();
+    if(apiP)return apiP;
+    apiP=new Promise(function(res,rej){var s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.async=true;s.onload=function(){res()};s.onerror=function(){apiP=null;rej(new Error("captcha_load"))};document.head.appendChild(s)});
+    return apiP;
+  }
+  function getToken(){return loadApi().then(function(){return new Promise(function(res,rej){
+    var ov=document.createElement("div");
+    ov.setAttribute("style","position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px");
+    var box=document.createElement("div");
+    box.setAttribute("style","background:#fff;color:#222;border-radius:12px;padding:20px;max-width:360px;width:100%;text-align:center;font:15px/1.4 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.25)");
+    box.innerHTML='<div style="margin-bottom:12px;font-weight:600">Проверка, что вы не робот</div><div class="ts-slot" style="display:flex;justify-content:center;min-height:65px"></div><button type="button" style="margin-top:12px;background:none;border:0;color:#0098cc;cursor:pointer;font:inherit">Отмена</button>';
+    ov.appendChild(box);document.body.appendChild(ov);
+    var done=false,wid=null;
+    function close(){try{if(wid!=null)window.turnstile.remove(wid)}catch(e){}ov.remove()}
+    box.querySelector("button").onclick=function(){if(done)return;done=true;close();rej(new Error("captcha_cancel"))};
+    wid=window.turnstile.render(box.querySelector(".ts-slot"),{sitekey:SITEKEY,language:"ru",
+      callback:function(t){if(done)return;done=true;close();res(t)},
+      "error-callback":function(){if(done)return;done=true;close();rej(new Error("captcha_error"))}});
+  })})}
+  function fail(e){var m=(e&&e.message==="captcha_cancel")?"Проверка отменена — письмо не отправлено.":"Не удалось пройти проверку «не робот». Обновите страницу и попробуйте ещё раз.";
+    return {data:{user:null,session:null},error:{message:m,name:"CaptchaError",status:400}}}
+  var lib=window.supabase;
+  if(lib&&lib.createClient&&!lib.__antibot){
+    var orig=lib.createClient;
+    lib.createClient=function(){
+      var c=orig.apply(this,arguments);
+      try{
+        var a=c.auth;
+        ["signInWithOtp","signUp","signInWithPassword"].forEach(function(n){
+          if(typeof a[n]!=="function")return;var f=a[n].bind(a);
+          a[n]=function(p){return getToken().then(function(t){p=Object.assign({},p);p.options=Object.assign({},p.options,{captchaToken:t});return f(p)},fail)};
+        });
+        if(typeof a.resetPasswordForEmail==="function"){var rp=a.resetPasswordForEmail.bind(a);
+          a.resetPasswordForEmail=function(em,o){return getToken().then(function(t){return rp(em,Object.assign({},o,{captchaToken:t}))},fail)};}
+      }catch(e){}
+      return c;
+    };
+    lib.__antibot=1;
+  }
+}catch(e){}})();
+
 /* addons (27.11.2026): крупные карточки + галерея. Чтобы отключить — удалить этот блок. */
 (function(){try{var l=document.createElement("link");l.rel="stylesheet";l.href="/addons.css?v=4";document.head.appendChild(l);var s=document.createElement("script");s.src="/addons.js?v=5";s.defer=true;document.head.appendChild(s)}catch(e){}})();
 
