@@ -53,7 +53,7 @@ def price_text(a):
     if a.get("price") is not None and a.get("price_type") != "deal":
         p = a["price"]
         p = int(p) if float(p).is_integer() else p
-        return "{:,}".format(p).replace(",", "\\u00a0") + "\\u00a0ƃ"
+        return "{:,}".format(p).replace(",", " ") + " ƃ"
     return "Договорная"
 
 NO_COND = {"services", "jobs", "realty", "free"}
