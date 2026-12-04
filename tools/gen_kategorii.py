@@ -17,6 +17,13 @@ def slug(t):
     s = "".join(TRM.get(c, c) for c in t.lower())
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
+def plural(n, one, few, many):
+    if n % 10 == 1 and n % 100 != 11:
+        return one
+    if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+        return few
+    return many
+
 def page_slug(cid, sub=None):
     return cid if not sub else cid + "-" + slug(sub)
 
@@ -67,7 +74,7 @@ def main():
     doc = page("Каталог объявлений Беларуси — все категории | Абисто",
                "Все категории бесплатных объявлений в Беларуси: " + lower_list([n for _, n, _ in TREE[:8]]) + "…",
                SITE + "/kategorii/", [("Абисто", "/"), ("Каталог", "/kategorii/")], "Каталог объявлений",
-               f"На Абисто {len(TREE)} разделов и сотни подкатегорий объявлений по всей Беларуси — как на Куфаре. Выберите раздел, чтобы посмотреть свежие предложения от частных лиц и магазинов.",
+               f"На Абисто {len(TREE)} {plural(len(TREE), 'раздел', 'раздела', 'разделов')} и сотни подкатегорий объявлений по всей Беларуси — как на Куфаре. Выберите раздел, чтобы посмотреть свежие предложения от частных лиц и магазинов.",
                [("Категории", [(n, "/kategorii/" + cid) for cid, n, _ in TREE])], None)
     open(os.path.join(K, "index.html"), "w", encoding="utf-8").write(with_buttons(doc, look)); written.add("index.html")
     urls.append((SITE + "/kategorii/", "0.8"))

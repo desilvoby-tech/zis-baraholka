@@ -53,7 +53,7 @@ def price_text(a):
     if a.get("price") is not None and a.get("price_type") != "deal":
         p = a["price"]
         p = int(p) if float(p).is_integer() else p
-        return "{:,}".format(p).replace(",", "\u00a0") + "\u00a0ƃ"
+        return "{:,}".format(p).replace(",", " ") + " ƃ"
     return "Договорная"
 
 NO_COND = {"services", "jobs", "realty", "free"}
@@ -75,7 +75,10 @@ def page(a, cmap, siblings, photo_base):
     if _m: a = dict(a, descr=_d[:_m.start()].rstrip())
     moved_html = ('<p style="font-size:11px;color:#A3A9B4">' + E(moved_note) + "</p>") if moved_note else ""
     descr_raw = re.sub(r"\s+", " ", a.get("descr") or "").strip()
-    meta_d = ("%s%s. %s%s. %s" % (a["title"], pr_seo, (sub + ", ") if sub else "", city, descr_raw))[:158]
+    head = a["title"] + pr_seo
+    if not head.endswith("."):  # после «руб.» вторую точку не ставим
+        head += "."
+    meta_d = ("%s %s%s. %s" % (head, (sub + ", ") if sub else "", city, descr_raw))[:158]
     photos = [p for p in (a.get("photos") or []) if isinstance(p, str)][:10]
     img = lambda b, t=False: "%s/%s%s.jpg" % (photo_base, b, "_t" if t else "")
     og = img(photos[0]) if photos else SITE + "/og.png"
