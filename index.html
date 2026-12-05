@@ -2528,6 +2528,8 @@ function wire(){
     const ma=t.closest("[data-act]"); if(ma){ma.disabled=true;await myAction(ma.dataset.act,[+ma.dataset.id]);ma.disabled=false}
     const mb=t.closest("[data-bulk]"); if(mb){await myAction(mb.dataset.bulk,myAds.filter(a=>a.status===myTab&&mySel.has(a.id)).map(a=>a.id))}
   });
+  // Цена «от/до» и числовые фильтры: выдача перерисовывается целиком, поэтому после перерисовки возвращаем курсор в поле, куда перешёл пользователь (Tab/клик), и не теряем набранное
+  function renderKeepFocus(){setTimeout(async()=>{const a=document.activeElement,txt=a&&a.tagName==="INPUT"&&/^(text|number|search|tel)$/.test(a.type),sel=!txt?"":a.id?"#"+CSS.escape(a.id):a.dataset.nmin?'[data-nmin="'+CSS.escape(a.dataset.nmin)+'"]':a.dataset.nmax?'[data-nmax="'+CSS.escape(a.dataset.nmax)+'"]':"";await renderHome();if(!sel||document.body.contains(a))return;const el=document.querySelector(sel);if(!el||el.tagName!=="INPUT")return;if(a.value!==el.value)el.value=a.value;el.focus();try{const p=a.selectionStart!=null?a.selectionStart:el.value.length;el.setSelectionRange(p,p)}catch(_){}},0)}
   document.addEventListener("change",async e=>{
     const t=e.target, id=t.id;
     if(t.dataset.sel){const n=+t.dataset.sel;t.checked?mySel.add(n):mySel.delete(n);paintBulk()}
@@ -2541,10 +2543,10 @@ function wire(){
     if(id==="fSort"){S.sort=t.value;renderHome()}
     if(id==="pDelivery"){const b=$("#pDlv");if(b)b.hidden=!t.checked}
     if(id==="fSub"){S.sub=t.value;pruneAttrFilters();renderHome()}
-    if(id==="fMin"||id==="fMax"){S[id==="fMin"?"min":"max"]=t.value.replace(/[^\d.]/g,"");renderHome()}
+    if(id==="fMin"||id==="fMax"){S[id==="fMin"?"min":"max"]=t.value.replace(/[^\d.]/g,"");renderKeepFocus()}
     if(t.dataset.eq){S.eq[t.dataset.eq]=t.value;renderHome()}
-    if(t.dataset.nmin){S.nmin[t.dataset.nmin]=t.value.replace(/[^\d.]/g,"");renderHome()}
-    if(t.dataset.nmax){S.nmax[t.dataset.nmax]=t.value.replace(/[^\d.]/g,"");renderHome()}
+    if(t.dataset.nmin){S.nmin[t.dataset.nmin]=t.value.replace(/[^\d.]/g,"");renderKeepFocus()}
+    if(t.dataset.nmax){S.nmax[t.dataset.nmax]=t.value.replace(/[^\d.]/g,"");renderKeepFocus()}
     if(id==="pCat"){readForm();draft.sub="";draft.attrs={};renderPost(draft.id)}
     if(id==="pSub"){readForm();renderPost(draft.id)}
     if(id==="pRegion"){readForm();draft.city="";renderPost(draft.id)}
