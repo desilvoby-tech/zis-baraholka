@@ -106,7 +106,7 @@
     for(var i=0;i<OPS.length&&out.length<30;i++){var o=OPS[i],t=norm("№"+o[0]+" "+o[0]+" "+o[1]);if(w.every(function(x){return t.indexOf(x)>=0}))out.push(o)}
     return out}
   /* логотип Европочты: если владелец положит официальный файл в /img/europost-logo.svg — показываем его, иначе точка и название */
-  function svcBadge(){return '<span class="kdl-logo"><img src="/img/europost-logo.svg" alt="Европочта"><i style="background:'+SVC.europost[1]+'"></i><b>'+SVC.europost[0]+'</b></span>'}
+  function svcBadge(){return '<span class="kdl-logo nologo"><i style="background:'+SVC.europost[1]+'"></i><b>'+SVC.europost[0]+'</b></span>'}
   function fixLogo(root){var im=root.querySelector(".kdl-logo img");if(!im)return;var no=function(){im.parentNode.classList.add("nologo")};im.addEventListener("error",no);if(im.complete&&!im.naturalWidth)no()}
   function buildDelivery(head,a,dTag){
     var at=a.attrs||{};
@@ -123,7 +123,7 @@
       cb.onclick=function(){if(inCart(a.id))openCart();else{addCart(a);cs()}};w.appendChild(cb)}
     w.appendChild(mk("div","kdl-pay","Оплата на почте"));
     w.appendChild(mk("div","kdl-svc",svcBadge()));fixLogo(w);
-    var ab=mk("button","kdl-about","О Абисто Доставке");ab.type="button";ab.onclick=function(){aboutDlv(p)};w.appendChild(ab);
+    var ab=mk("button","kdl-about","Об Абисто Доставке");ab.type="button";ab.onclick=function(){aboutDlv(p)};w.appendChild(ab);
     head.after(w);
   }
   /* ---------- 29.11.2026: «О Абисто Доставке» и корзина (как на Куфаре: собираем товары, заказ оформляется по каждому продавцу) ---------- */

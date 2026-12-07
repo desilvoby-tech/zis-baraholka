@@ -2261,7 +2261,6 @@ function renderLogin(){
     </div>
     <p class="note" id="tgMsg" hidden></p>
     <p class="note lg-agree">Входя или регистрируясь, вы принимаете <a href="#rules" target="_blank">Правила</a> и даёте согласие на обработку персональных данных согласно <a href="#privacy" target="_blank">Политике</a>.</p>
-    <div class="lg-foot">© ${new Date().getFullYear()} Абисто</div>
   </div>`;
 }
 
@@ -2363,7 +2362,7 @@ function seoHome(){
   if(c){const name=k||S.sub||c.name;setMeta(`${name}${inB} — купить, продать | Абисто`,`${name}${S.sub&&!k?"":S.sub?" ("+S.sub+")":""}: свежие объявления${where?" — "+where:" по всей Беларуси"}. Новые и б/у, цены от частных лиц и магазинов. Разместите объявление бесплатно на Абисто.`);return}
   setMeta(SEO_BASE.t,SEO_BASE.d);
 }
-function seoAd(a,c){const pr=a.price!=null?` — ${a.price} руб.`:"";const ct=a.city||"Беларусь",hasCt=String(a.title).toLowerCase().includes(ct.toLowerCase().slice(0,Math.max(4,ct.length-1)));setMeta(`${a.title}${pr}${hasCt?"":", "+ct} | Абисто`,`${a.title}${pr}. ${c&&c.name?c.name+". ":""}${a.city?a.city+". ":""}${String(a.descr||"").replace(/\s+/g," ").slice(0,110)}`);setCanon("https://abisto.by/ob/"+a.id+"-"+obSlug(a.title))}
+function seoAd(a,c){const pr=a.price!=null?` — ${a.price} руб.`:"";const ct=a.city||"Беларусь",hasCt=String(a.title).toLowerCase().includes(ct.toLowerCase().slice(0,Math.max(4,ct.length-1)));setMeta(`${a.title}${pr}${hasCt?"":", "+ct} | Абисто`,`${(a.title+pr).replace(/\.$/,"")}. ${c&&c.name?c.name+". ":""}${a.city?a.city+". ":""}${String(a.descr||"").replace(/\s+/g," ").slice(0,110)}`);setCanon("https://abisto.by/ob/"+a.id+"-"+obSlug(a.title))}
 const SEO_PAGES={safety:["Безопасные сделки — советы покупателям и продавцам | Абисто","Как не попасться мошенникам при покупке и продаже на доске объявлений: предоплата, ссылки на оплату, встречи."],cats:["Все категории объявлений в Беларуси | Абисто","Каталог Абисто: 21 раздел и сотни подкатегорий, как на Куфаре объявлений по всей Беларуси."],rules:["Правила размещения объявлений | Абисто","Правила размещения объявлений на Абисто."],privacy:["Политика обработки персональных данных | Абисто","Политика обработки персональных данных Абисто по Закону РБ № 99-З."],post:["Подать объявление бесплатно | Абисто","Разместите бесплатное объявление на Абисто за минуту: фото, цена, контакты. Покупатели по всей Беларуси."]};
 async function route(){
   if(currentView()==="c"){const p=location.hash.slice(1).split("/").map(x=>{try{return decodeURIComponent(x)}catch(_){return x}});S={...freshFilters(),cat:CAT[p[1]]?p[1]:"",sub:p[2]||""};if(p[3])S.eq={kind:p[3]};history.replaceState(null,"",location.pathname+location.search+"#")}

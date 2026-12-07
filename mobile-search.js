@@ -20,7 +20,7 @@
     var ft=document.getElementById("fToggle"),has=!!document.getElementById("saveSearch")||!!document.querySelector(".chip-x,.fchip,[data-rmchip]");
     var rb=document.getElementById("fFullReset");
     if(ft&&has&&!rb){
-      rb=document.createElement("button");rb.type="button";rb.id="fFullReset";rb.className="btn sec";rb.textContent="Сбросить всё";
+      rb=document.createElement("button");rb.type="button";rb.id="fFullReset";rb.className="link";rb.textContent="Сбросить всё";
       rb.addEventListener("click",function(e){e.stopPropagation();location.href=location.pathname});
       ft.insertAdjacentElement("afterend",rb);
     }else if(rb&&(!ft||!has)){rb.remove()}
