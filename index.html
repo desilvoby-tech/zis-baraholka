@@ -2272,7 +2272,7 @@ const admBar=()=>`<div class="tabs adm-tabs">${ADM_TABS.map(([k,l])=>`<button cl
 async function renderAdmin(){
   if(!isAdmin){view().innerHTML=emptyBlock("Раздел для модераторов");return}
   document.title="Модерация — Абисто";
-  if(admTab==="pr"){await renderAdminPR();const pg=view().querySelector(".page");if(pg)pg.insertAdjacentHTML("afterbegin",admBar());bindAdmBar();return}
+  if(admTab==="pr"){await renderAdminPR();const prH=view().onclick;const pg=view().querySelector(".page");if(pg)pg.insertAdjacentHTML("afterbegin",admBar());bindAdmBar();const barH=view().onclick;/* 08.12.2026 Nout-4: bindAdmBar() затирал обработчик renderAdminPR — «Оплачено — включить», «Отменить», «Отклонить жалобу», «Удалить объявление» молча не работали. Кнопки заявок и жалоб — обработчику PR, остальное — панели. */view().onclick=async e=>{if(prH&&e.target.closest("[data-poact],[data-pocancel],[data-repdel],[data-addel]"))return prH(e);return barH&&barH(e)};return}
   view().innerHTML=`<div class="page">${admBar()}<div id="admBody">${loadingBlock()}</div></div>`;bindAdmBar();
   const B=$("#admBody");
   if(admTab==="sum"){
@@ -2318,8 +2318,8 @@ async function promoActivate(id){
   const row={ad_id:o.ad_id,top_until:top?ext(cur&&cur.top_until):(cur&&cur.top_until)||null,hl_until:hl?ext(cur&&cur.hl_until):(cur&&cur.hl_until)||null};
   const {error:e2}=await sb.from("ad_promos").upsert(row,{onConflict:"ad_id"});
   if(e2) return errText(error)+" / "+errText(e2);
-  const {error:e3}=await sb.from("promo_orders").update({status:"active"}).eq("id",id);
-  return e3?errText(e3):"";
+  const {data:u3,error:e3}=await sb.from("promo_orders").update({status:"paid",paid_at:new Date().toISOString()}).eq("id",id).select("id"); /* 08.12.2026 Nout-4: «active» запрещён ограничением таблицы (pending/paid/cancelled); 0 строк = нет прав */
+  return e3?errText(e3):(u3&&u3.length?"":"заявка не обновлена (нет прав)");
 }
 async function renderAdminPR(){
   view().innerHTML=`<div class="page"><div class="toolbar"><h1>Заявки на продвижение</h1></div><div id="promoList">${loadingBlock()}</div><div class="toolbar"><h1>Жалобы</h1></div><div id="repList">${loadingBlock()}</div></div>`;
