@@ -1887,6 +1887,7 @@ async function renderMy(){
     <div class="bulk" id="bulkBar" hidden></div>
     <div id="myList">${loadingBlock()}</div></div>`;
   sb.from("profiles").select("ext").eq("id",user.id).maybeSingle().then(({data})=>{const el=$("#acctExt");if(el&&data&&data.ext)el.innerHTML=extSummary(data.ext)+extNote(data.ext)},()=>{});
+  try{const {data:ac}=await sb.rpc("my_auto_claim");if(ac>0)toast(ac+" "+plural(ac,["объявление","объявления","объявлений"])+" с других сайтов теперь в вашем кабинете")}catch(_){} /* 10.12.2026 автопривязка перенесённых объявлений по подтверждённому номеру */
   const since=new Date(Date.now()-(myRange-1)*864e5).toISOString().slice(0,10);
   const [{data:all,error},{data:stats},{data:fc}]=await Promise.all([
     sb.from("ads").select("*").eq("user_id",user.id).order("bumped_at",{ascending:false}),
@@ -1909,7 +1910,7 @@ async function renderMy(){
       <div class="kpi"><span>Активных объявлений</span><b>${cnt.active}</b></div></div>${statChart(days,byDay)}`;
   $("#cabTabs").innerHTML=MYTABS.map(([k,l])=>`<button class="chip" data-tab="${k}" aria-pressed="${myTab===k}">${l} <span class="cnt">${cnt[k]}</span></button>`).join("");
   const list=myAds.filter(a=>a.status===myTab);
-  const empty={active:["У вас нет активных объявлений","Подайте первое объявление: это займёт пару минут.",'<a class="btn" href="#post">Подать объявление</a>'],
+  const empty={active:myAds.length?["У вас нет активных объявлений","Подайте первое объявление: это займёт пару минут.",'<a class="btn" href="#post">Подать объявление</a>']:["Объявлений пока нет","Мы перенесли ваше объявление с Kufar или другого сайта? Подтвердите номер телефона через Telegram-бота — если он совпадает с номером из объявления, оно появится здесь само. Или введите код, который мы прислали в чате.",'<a class="btn" href="#claim">Ввести код от Абисто</a> <a class="btn sec" href="#post">Подать объявление</a>'],
     draft:["Черновиков нет","Начните объявление и нажмите «Сохранить черновик», чтобы дописать позже.",""],
     sold:["Проданных пока нет","",""],archived:["Архив пуст","Сюда попадают объявления, снятые с публикации.",""],blocked:["Нет скрытых объявлений","Здесь появляются объявления, которые модератор скрыл за нарушение правил.",""]}[myTab];
   $("#myList").innerHTML=list.length?`${myTab==="blocked"?'<p class="note" style="margin:0 0 10px">Эти объявления скрыл модератор. Исправьте нарушение и напишите в Telegram-бот @abisto_bot, чтобы их вернули.</p>':""}<div class="mlist">${list.map(a=>myRow(a,st,favc)+(a.status==="blocked"&&a.mod_note?`<div class="note" style="color:#b42318;margin:-4px 0 8px">Причина: ${a.mod_note==="ban"?"аккаунт заблокирован":esc(a.mod_note)}</div>`:"")).join("")}</div>`:emptyBlock(...empty);
