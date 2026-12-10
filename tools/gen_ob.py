@@ -53,7 +53,7 @@ def price_text(a):
     if a.get("price") is not None and a.get("price_type") != "deal":
         p = a["price"]
         p = int(p) if float(p).is_integer() else p
-        return "{:,}".format(p).replace(",", " ") + " ƃ"
+        return "{:,}".format(p).replace(",", " ") + " ƃ"
     return "Договорная"
 
 NO_COND = {"services", "jobs", "realty", "free"}
@@ -95,8 +95,9 @@ def page(a, cmap, siblings, photo_base):
     if a.get("price") is not None and a.get("price_type") == "fixed":
         prod["offers"] = {"@type": "Offer", "price": "{:g}".format(float(a["price"])), "priceCurrency": "BYN",
                           "availability": "https://schema.org/InStock", "url": url,
-                          "itemCondition": "https://schema.org/NewCondition" if a.get("cond") == "new" else "https://schema.org/UsedCondition",
                           "areaServed": city}
+        if cat not in NO_COND:  # у услуг, работы, недвижимости и «даром» состояние товара не указываем (SEO 10.12, Nout-2)
+            prod["offers"]["itemCondition"] = "https://schema.org/NewCondition" if a.get("cond") == "new" else "https://schema.org/UsedCondition"
     date = (a.get("bumped_at") or a.get("created_at") or "")[:10]
     try:
         d = datetime.date.fromisoformat(date); date_h = d.strftime("%d.%m.%Y")
