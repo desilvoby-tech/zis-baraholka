@@ -85,3 +85,6 @@ window.ZIS_CONFIG = {
 
 /* combo (02.12.2026, как на desilvo.by): города и длинные списки — набор с подсказками, «Введите город». Чтобы отключить — удалить этот блок. */
 document.addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="/combo.js?v=1";document.head.appendChild(s)});
+
+/* balance (12.12.2026): бонусный баланс и оплата продвижения с баланса (balance.js, sql/balance.sql). Чтобы отключить — удалить этот блок. */
+document.addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="/balance.js?v=1";document.head.appendChild(s)});
