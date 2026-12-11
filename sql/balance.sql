@@ -22,7 +22,7 @@ revoke all on public.user_balance_ops from anon, authenticated;
 grant select on public.user_balance_ops to authenticated;
 
 create or replace function public.ds_bonus_amount() returns numeric
-language sql immutable as $$ select 59.00::numeric $$;
+language sql immutable as $$ select 50.00::numeric $$;
 
 create or replace function public.my_balance() returns numeric
 language sql stable security definer set search_path = public as $$
