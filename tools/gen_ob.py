@@ -58,7 +58,7 @@ def price_text(a):
 
 NO_COND = {"services", "jobs", "realty", "free"}
 
-def page(a, cmap, siblings, photo_base):
+def page(a, cmap, siblings, photo_base, live=()):
     cat, sub = a.get("cat") or "", a.get("sub") or ""
     cname = cmap["cats"].get(cat, "")
     sslug = cmap["subs"].get(cat + "|" + sub)
@@ -113,6 +113,7 @@ def page(a, cmap, siblings, photo_base):
                   % (E(img(p)), E(img(p, True)), E(a["title"]), i + 1, "eager" if i == 0 else "lazy") for i, p in enumerate(photos))
     sib = "".join('<a class="ad" href="%s"><b>%s</b>%s<div class="muted">%s</div></a>'
                   % (ad_path(s), E(price_text(s)), E(s["title"]), E(s.get("city") or "")) for s in siblings)
+    hub_link = ('<a class="btn sec" href="/ob/%s">Все объявления %s</a>' % HUBS[a["city"]]) if a.get("city") in live else ""
     descr_html = "<br>".join(E(l) for l in (a.get("descr") or "").splitlines()) or "Описание не указано."
     ld_prod = ('<script type="application/ld+json">' + json.dumps(prod, ensure_ascii=False) + '</script>') if "offers" in prod else ""
     return f"""<!doctype html>
@@ -136,12 +137,109 @@ def page(a, cmap, siblings, photo_base):
 </div><aside class="box"><p class="pr">{E(pr)}</p><dl class="facts">{"".join("<dt>%s</dt><dd>%s</dd>" % (E(k), E(v)) for k, v in facts)}</dl>
 <p><a class="btn" href="/#ad/{a["id"]}">Написать продавцу</a><a class="btn sec" href="/#ad/{a["id"]}">Показать телефон</a></p></aside></div>
 {('<h2>Похожие объявления' + (' — ' + E(sub) if sub else '') + '</h2><div class="ads">' + sib + '</div>') if sib else ''}
-<p style="margin-top:24px">{('<a class="btn sec" href="/kategorii/%s">Все объявления «%s»</a>' % (sslug, E(sub))) if sslug else ''}<a class="btn sec" href="/#post">Подать объявление бесплатно</a></p>
+<p style="margin-top:24px">{('<a class="btn sec" href="/kategorii/%s">Все объявления «%s»</a>' % (sslug, E(sub))) if sslug else ''}<a class="btn sec" href="/#post">Подать объявление бесплатно</a>{hub_link}</p>
 </main>
 <footer class="f"><div class="w"><a href="/kategorii/">Все категории</a> · <a href="/#rules">Правила</a> · <a href="/#privacy">Конфиденциальность</a> · © Абисто</div></footer>
 <script src="/config.js"></script><script src="/kategorii/k.js"></script>
 </body></html>
 """
+
+# Городские страницы /ob/baraholka-<город> (SEO 14.12, Nout-2). Меньше HUB_MIN объявлений - noindex и нет в sitemap.
+HUBS = {"Брест": ("baraholka-brest", "в Бресте"), "Минск": ("baraholka-minsk", "в Минске")}
+HUB_MIN = 5
+
+def plural(n, one, few, many):
+    if n % 10 == 1 and n % 100 != 11: return one
+    if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14: return few
+    return many
+
+def hub_page(city, ads, cmap, photo_base, live):
+    name, inc = HUBS[city]
+    url = SITE + "/ob/" + name
+    n = len(ads)
+    nobj = "%d %s" % (n, plural(n, "объявление", "объявления", "объявлений"))
+    title = "Барахолка %s — объявления купить и продать | Абисто" % city
+    meta_d = "Барахолка %s: %s на Абисто — вещи, техника, услуги. Цены и фото. Подайте своё объявление бесплатно и без комиссии." % (city, nobj)
+    cats, subs = {}, {}
+    for a in ads:
+        c, sb = a.get("cat") or "", a.get("sub") or ""
+        if c in cmap["cats"]: cats[c] = cats.get(c, 0) + 1
+        if c + "|" + sb in cmap["subs"]: subs[(c, sb)] = subs.get((c, sb), 0) + 1
+    top_c = sorted(cats.items(), key=lambda x: (-x[1], x[0]))
+    top_s = sorted(subs.items(), key=lambda x: (-x[1], x[0]))[:12]
+    cat_li = "".join('<li><a href="/kategorii/%s">%s</a> — %d</li>' % (c, E(cmap["cats"][c]), k) for c, k in top_c)
+    sub_li = "".join('<li><a href="/kategorii/%s">%s</a> — %d</li>' % (cmap["subs"][c + "|" + sb], E(sb), k) for (c, sb), k in top_s)
+    items = ads[:60]
+    cards = []
+    for a in items:
+        ph = [p for p in (a.get("photos") or []) if isinstance(p, str)]
+        pic = ('<img src="%s/%s_t.jpg" alt="%s" loading="lazy" width="320" height="240" style="width:100%%;height:160px;object-fit:cover;border-radius:8px">'
+               % (E(photo_base), E(ph[0]), E(a["title"]))) if ph else ""
+        cards.append('<a class="ad" href="%s">%s<b>%s</b>%s</a>' % (ad_path(a), pic, E(price_text(a)), E(a["title"])))
+    faq = [
+        ("Как подать объявление %s?" % inc, "Нажмите «Подать объявление», зарегистрируйтесь по почте или через Telegram, добавьте фото, цену и описание и укажите город %s. Размещение объявления бесплатное." % city),
+        ("Берёт ли сайт комиссию с продажи?", "Нет. Покупатель и продавец договариваются напрямую, комиссии с продажи Абисто не берёт."),
+        ("Как связаться с продавцом?", "Откройте объявление и нажмите «Написать продавцу» или «Показать телефон». Писать в чате могут зарегистрированные пользователи."),
+        ("Что делать, если вещь уже продана?", "Отметьте своё объявление проданным в разделе «Мои объявления». Там же его можно отредактировать или удалить."),
+    ]
+    faq_html = "".join("<h3>%s</h3><p>%s</p>" % (E(q), E(a)) for q, a in faq)
+    bc = [("Абисто", SITE + "/"), ("Барахолка " + city, url)]
+    ld = [
+        {"@context": "https://schema.org", "@type": "BreadcrumbList",
+         "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": x, "item": u} for i, (x, u) in enumerate(bc)]},
+        {"@context": "https://schema.org", "@type": "ItemList", "name": "Объявления " + inc, "numberOfItems": len(items),
+         "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": SITE + ad_path(a)} for i, a in enumerate(items)]},
+        {"@context": "https://schema.org", "@type": "FAQPage",
+         "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]},
+    ]
+    ld_html = "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False).replace("</", "<\\/") + "</script>" for x in ld)
+    other = "".join('<a class="btn sec" href="/ob/%s">Барахолка %s</a>' % (HUBS[c][0], c) for c in HUBS if c != city and c in live)
+    robots = "index,follow" if city in live else "noindex,follow"
+    return f"""<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{E(title)}</title><meta name="description" content="{E(meta_d)}">
+<link rel="canonical" href="{url}"><meta name="robots" content="{robots}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Абисто"><meta property="og:locale" content="ru_BY">
+<meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(meta_d)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/kategorii/k.css">
+{ld_html}
+</head><body>
+<header class="h"><div class="w"><a class="logo" href="/"><img src="/logo.svg" alt="" width="34" height="34">Abisto</a><a class="post" href="/#post">+ Подать объявление</a></div></header>
+<main class="w">
+<nav class="bc" aria-label="Навигация"><a href="/">Абисто</a> › <span>Барахолка {E(city)}</span></nav>
+<h1>Барахолка {E(city)} — объявления</h1>
+<p class="intro">Здесь собраны объявления {inc}, размещённые на Абисто: сейчас активных — {n}. Можно купить вещи и технику у частных продавцов, найти услуги или бесплатно выставить то, что вам больше не нужно. Список обновляется автоматически, свежие объявления показываются первыми.</p>
+<p><a class="btn" href="/#post">Подать объявление бесплатно</a> <a class="btn sec" href="/kategorii/">Все категории</a></p>
+<h2>Свежие объявления {inc}</h2>
+<div class="ads">{"".join(cards)}</div>
+<h2>Что продают {inc}: разделы</h2><p class="intro">Цифра показывает, сколько объявлений из города {E(city)} сейчас в разделе. Страницы разделов показывают объявления по всей Беларуси.</p><ul>{cat_li}</ul>
+<h2>Популярные рубрики</h2><ul>{sub_li}</ul>
+<section class="faq"><h2>Как купить {inc}</h2><p>Выберите объявление и посмотрите фото, цену, состояние и описание. Напишите продавцу или позвоните и уточните всё, что важно: размер, комплектность, следы использования, возможен ли торг. О месте и времени встречи договоритесь заранее. Осмотрите вещь до оплаты, технику по возможности проверьте в работе и не переводите деньги незнакомым людям заранее.</p>
+<h2>Как продать {inc}</h2><p>Сделайте несколько фотографий при хорошем освещении, в заголовке напишите, что именно продаёте, а в описании укажите состояние, размеры или модель и недостатки, если они есть. Поставьте цену или отметьте, что она договорная. Чем понятнее объявление, тем меньше лишних вопросов от покупателей.</p>
+<h2>Вопросы и ответы</h2>{faq_html}</section>
+<p style="margin-top:24px"><a class="btn sec" href="/#post">Подать объявление бесплатно</a>{other}</p>
+</main>
+<footer class="f"><div class="w"><a href="/kategorii/">Все категории</a> · <a href="/#rules">Правила</a> · <a href="/#privacy">Конфиденциальность</a> · © Абисто</div></footer>
+<script src="/config.js"></script><script src="/kategorii/k.js"></script>
+</body></html>
+"""
+
+def write_hubs(ads, cmap, photo_base, live):
+    """Пишет городские страницы; возвращает имена файлов и строки для sitemap-ob.xml."""
+    srt = sorted(ads, key=lambda x: x.get("bumped_at") or x.get("created_at") or "", reverse=True)
+    names, sm = set(), []
+    for city, (name, _) in HUBS.items():
+        mine = [a for a in srt if a.get("city") == city]
+        p = os.path.join(OUT, name + ".html")
+        new = hub_page(city, mine, cmap, photo_base, live)
+        if not os.path.exists(p) or open(p, encoding="utf-8").read() != new:
+            open(p, "w", encoding="utf-8").write(new)
+        names.add(name + ".html")
+        if city in live:
+            lm = max((a.get("bumped_at") or a.get("created_at") or "")[:10] for a in mine)
+            sm.append("  <url><loc>%s/ob/%s</loc>%s<changefreq>daily</changefreq><priority>0.8</priority></url>"
+                      % (SITE, name, ("<lastmod>%s</lastmod>" % lm) if lm else ""))
+    return names, sm
 
 def catmap():
     """Названия рубрик и ЧПУ подрубрик берём из хлебных крошек страниц kategorii/*.html."""
@@ -202,14 +300,17 @@ def main():
     by_sub = {}
     for a in sorted(ads, key=lambda x: x.get("bumped_at") or x.get("created_at") or "", reverse=True):
         by_sub.setdefault((a.get("cat"), a.get("sub")), []).append(a)
+    live = {c for c in HUBS if sum(1 for a in ads if a.get("city") == c) >= HUB_MIN}
     for a in ads:
         sib = [s for s in by_sub.get((a.get("cat"), a.get("sub")), []) if s["id"] != a["id"]][:8]
         name = ad_path(a)[4:] + ".html"
         keep.add(name)
         p = os.path.join(OUT, name)
-        new = page(a, cmap, sib, photo_base)
+        new = page(a, cmap, sib, photo_base, live)
         if not os.path.exists(p) or open(p, encoding="utf-8").read() != new:
             open(p, "w", encoding="utf-8").write(new)
+    hub_files, hub_sm = write_hubs(ads, cmap, photo_base, live)
+    keep |= hub_files
     for f in os.listdir(OUT):
         if f.endswith(".html") and f not in keep:
             os.remove(os.path.join(OUT, f))
@@ -218,6 +319,7 @@ def main():
         lm = (a.get("bumped_at") or a.get("created_at") or "")[:10]
         sm.append("  <url><loc>%s%s</loc>%s<changefreq>weekly</changefreq><priority>0.6</priority></url>"
                   % (SITE, ad_path(a), ("<lastmod>%s</lastmod>" % lm) if lm else ""))
+    sm += hub_sm
     sm.append("</urlset>")
     smt = "\n".join(sm) + "\n"
     sp = os.path.join(ROOT, "sitemap-ob.xml")
