@@ -1503,6 +1503,7 @@ async function renderHome(){
       ${afChips()}
       <div id="recent"></div>
       <div id="topAds"></div>
+      <div id="dlvAds"></div>
       <div id="results">${loadingBlock()}</div>
     </section></div>`;
   renderRecent();
@@ -1510,7 +1511,7 @@ async function renderHome(){
     const [r]=await Promise.all([search(S),loadPromos().catch(()=>{})]); homeItems=r.items; homeTotal=r.total;
     if(currentView()!=="home") return;
     $("#cnt").textContent=nAds(homeTotal)+" · "+(S.city||S.region||"Вся Беларусь");
-    paintResults(); paintTop();
+    paintResults(); paintTop(); paintDlv();
   }catch(e){$("#results").innerHTML=emptyBlock("Не удалось загрузить объявления",esc(errText(e)))}
 }
 async function paintTop(){
@@ -1520,6 +1521,21 @@ async function paintTop(){
   data=(data||[]).filter(a=>(!S.cat||a.cat===S.cat)&&(!S.sub||a.sub===S.sub)&&(!S.region||a.region===S.region)&&(!S.city||a.city===S.city)).slice(0,8);
   if(!data.length||!$("#topAds")) return;
   $("#topAds").innerHTML=`<h2 class="sub2">Топ-объявления</h2>${grid(data,false)}`;
+}
+/* 15.12.2026: выбран город или область — показать объявления с доставкой из других городов (по просьбе владельца, Nout-4) */
+async function paintDlv(){
+  const box=$("#dlvAds"); if(!box) return; box.innerHTML="";
+  if(!(S.region||S.city)||S.user||layoutMode==="map") return;
+  const key=JSON.stringify(S); paintDlv.k=key;
+  try{
+    const {data,error}=await sb.rpc("search_ads",{p:searchParams({...S,region:"",city:"",eq:{...(S.eq||{}),delivery:"1"}},0,40)});
+    if(error||paintDlv.k!==key) return;
+    const items=((data&&data.items)||[]).filter(a=>a.region!==S.region&&a.city!==S.city).slice(0,8);
+    const b2=$("#dlvAds"); if(!items.length||!b2) return;
+    const where=S.city?"г. "+S.city:(S.region==="Минск"?"Минск":"вашу область");
+    b2.innerHTML=`<h2 class="sub2">С доставкой в ${esc(where)} — из других городов</h2>${grid(items,layoutMode==="list")}<div class="more"><button class="btn sec" id="dlvAll">Все объявления с доставкой</button></div>`;
+    const b=$("#dlvAll"); if(b) b.onclick=()=>{S.region="";S.city="";S.eq={...(S.eq||{}),delivery:"1"};goHome()};
+  }catch(_){}
 }
 function paintResults(){
   const box=$("#results"); if(!box) return;
