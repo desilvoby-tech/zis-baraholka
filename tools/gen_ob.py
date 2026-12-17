@@ -145,7 +145,8 @@ def page(a, cmap, siblings, photo_base, live=()):
 """
 
 # Городские страницы /ob/baraholka-<город> (SEO 14.12, Nout-2). Меньше HUB_MIN объявлений - noindex и нет в sitemap.
-HUBS = {"Брест": ("baraholka-brest", "в Бресте"), "Минск": ("baraholka-minsk", "в Минске")}
+HUBS = {"Брест": ("baraholka-brest", "в Бресте"), "Минск": ("baraholka-minsk", "в Минске"),
+        "Гомель": ("baraholka-gomel", "в Гомеле"), "Могилёв": ("baraholka-mogilev", "в Могилёве")}
 HUB_MIN = 5
 
 def plural(n, one, few, many):
@@ -223,6 +224,13 @@ def hub_page(city, ads, cmap, photo_base, live):
 <script src="/config.js"></script><script src="/kategorii/k.js"></script>
 </body></html>
 """
+
+def short_page(a):
+    """Короткий адрес /ob/<id> -> полный. GitHub Pages не умеет 301, поэтому мгновенный meta refresh и canonical (SEO 17.12, Nout-2)."""
+    path = ad_path(a)
+    return ('<!doctype html>\n<html lang="ru"><head><meta charset="utf-8"><title>%s | Абисто</title>'
+            '<link rel="canonical" href="%s%s"><meta http-equiv="refresh" content="0; url=%s"></head>'
+            '<body><a href="%s">%s</a></body></html>\n') % (E(a["title"]), SITE, path, path, path, E(a["title"]))
 
 def write_hubs(ads, cmap, photo_base, live):
     """Пишет городские страницы; возвращает имена файлов и строки для sitemap-ob.xml."""
@@ -307,6 +315,12 @@ def main():
         keep.add(name)
         p = os.path.join(OUT, name)
         new = page(a, cmap, sib, photo_base, live)
+        if not os.path.exists(p) or open(p, encoding="utf-8").read() != new:
+            open(p, "w", encoding="utf-8").write(new)
+        short = "%d.html" % a["id"]
+        keep.add(short)
+        p = os.path.join(OUT, short)
+        new = short_page(a)
         if not os.path.exists(p) or open(p, encoding="utf-8").read() != new:
             open(p, "w", encoding="utf-8").write(new)
     hub_files, hub_sm = write_hubs(ads, cmap, photo_base, live)
