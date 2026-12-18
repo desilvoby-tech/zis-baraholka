@@ -53,7 +53,7 @@ def price_text(a):
     if a.get("price") is not None and a.get("price_type") != "deal":
         p = a["price"]
         p = int(p) if float(p).is_integer() else p
-        return "{:,}".format(p).replace(",", " ") + " ƃ"
+        return "{:,}".format(p).replace(",", "\u00a0") + "\u00a0ƃ"
     return "Договорная"
 
 NO_COND = {"services", "jobs", "realty", "free"}
@@ -146,7 +146,9 @@ def page(a, cmap, siblings, photo_base, live=()):
 
 # Городские страницы /ob/baraholka-<город> (SEO 14.12, Nout-2). Меньше HUB_MIN объявлений - noindex и нет в sitemap.
 HUBS = {"Брест": ("baraholka-brest", "в Бресте"), "Минск": ("baraholka-minsk", "в Минске"),
-        "Гомель": ("baraholka-gomel", "в Гомеле"), "Могилёв": ("baraholka-mogilev", "в Могилёве")}
+        "Гомель": ("baraholka-gomel", "в Гомеле"), "Могилёв": ("baraholka-mogilev", "в Могилёве"),
+        "Витебск": ("baraholka-vitebsk", "в Витебске"), "Гродно": ("baraholka-grodno", "в Гродно"),
+        "Лида": ("baraholka-lida", "в Лиде"), "Бобруйск": ("baraholka-bobruysk", "в Бобруйске")}
 HUB_MIN = 5
 
 def plural(n, one, few, many):
