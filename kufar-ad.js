@@ -336,7 +336,7 @@
       m.href="#profile";m.dataset.nav="profile";[].slice.call(m.childNodes).forEach(function(n){if(n.nodeType===3&&/Кабинет/.test(n.textContent))n.textContent="Профиль"})}
     var cv=typeof currentView==="function"?currentView():"";
     [].forEach.call(nav.querySelectorAll("a[data-nav]"),function(a){var k=a.dataset.nav,on=k===cv||(k==="my"&&(cv==="post"||cv==="edit"));var want=on?"page":"false";if(a.getAttribute("aria-current")!==want)a.setAttribute("aria-current",want)});
-    if(cv==="my"){var vw=document.getElementById("view");if(vw&&!vw.querySelector(".kad-fab")&&vw.firstElementChild){var f=mk("a","kad-fab",'<span aria-hidden="true">+</span>Подать объявление');f.href="#post";vw.appendChild(f)}}}
+    if(cv==="my"||cv==="home"){var vw=document.getElementById("view");if(vw&&!vw.querySelector(".kad-fab")&&vw.firstElementChild){var f=mk("a","kad-fab",'<span aria-hidden="true">+</span>Подать объявление');f.href="#post";vw.appendChild(f)}}}
 
   /* ---------- Запуск ---------- */
   var pend=false;
