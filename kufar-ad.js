@@ -17,7 +17,7 @@
 
   function mk(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-  function full(src){return String(src||"").replace(/_t\.jpg(\?.*)?$/,".jpg$1")}
+  function full(src){if(/^https:\/\/shop\.kandix\.by\/img\/[a-z0-9_-]+\/[12]\.jpg$/.test(src))return src.replace('/img/','/wm/').replace(/\.jpg$/,'.webp');return String(src||"").replace(/_t\.jpg(\?.*)?$/,".jpg$1")}
   function adId(){var m=location.hash.match(/^#ad\/(\d+)/);return m?+m[1]:0}
   function ad(){try{return JSON.parse(localStorage.getItem("zis-ad-"+adId())||"null")}catch(e){return null}}
   function logged(){try{return !!user}catch(e){return false}}
