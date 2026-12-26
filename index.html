@@ -702,6 +702,17 @@ header .search{overflow:visible}
 /* значок «Все» — как средняя картинка других плиток (02.12.2026) */
 .cat-row .cat.allcats .ic svg,.cat.allcats .ic svg{width:64px!important;height:64px!important;stroke-width:1.6}
 @media(max-width:640px){.cat-row .cat.allcats .ic svg,.cat.allcats .ic svg{width:56px!important;height:56px!important}}
+/* карточка товара магазина: как в каталоге (26.12.2026) */
+.grid .card.goods{position:relative}
+.grid .card.goods .ph{background:#fff;padding:34px 14px 8px;box-sizing:border-box}
+.grid .card.goods .ph img{object-fit:contain}
+.grid .card.goods .g-sku{position:absolute;top:10px;right:12px;max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:1.4;color:#5B6472;z-index:2}
+.grid .card.goods .fav{position:absolute;top:4px;left:6px;right:auto;margin:0;width:32px;height:32px;background:transparent;z-index:2}
+.grid .card.goods .ctitle{font-size:14px;font-weight:400;line-height:1.3}
+.grid .card.goods .price{font-size:17px}
+.grid .card.goods .price::after{content:"/ шт";font-size:13px;font-weight:600;margin-left:5px}
+.card .g-stock{display:inline-flex;align-items:center;font-size:13px;line-height:1.4;color:#2E8B3D}
+.card .g-stock::before{content:"";flex:none;width:5px;height:10px;margin:-3px 8px 0 4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
 /* машинка «есть доставка» на фото карточки */
 .card .ph{position:relative}
 .card .tag-dlv{display:inline-flex;align-items:center;color:#2F6FE0;line-height:1;vertical-align:middle}.card .tags{align-items:center}
@@ -1309,12 +1320,14 @@ function catPh(cat,big){
 }
 /* 02.12.2026: значок машинки, если продавец отправляет доставкой */
 const TRUCK='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M2 5.5A1.5 1.5 0 0 1 3.5 4h9A1.5 1.5 0 0 1 14 5.5V7h3.2a2 2 0 0 1 1.6.8l2.8 3.7a2 2 0 0 1 .4 1.2V16a1.5 1.5 0 0 1-1.5 1.5h-.7a2.8 2.8 0 0 1-5.6 0H9.8a2.8 2.8 0 0 1-5.6 0h-.7A1.5 1.5 0 0 1 2 16zM16 9v3h4l-2.2-3z"/><circle cx="7" cy="17.5" r="1.4" fill="#fff"/><circle cx="17" cy="17.5" r="1.4" fill="#fff"/><path d="M4.5 8h6M4.5 10.5h4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>';
+/* 26.12.2026 (владелец): товары магазина (attrs.sku) — карточка как в каталоге: фото целиком на белом, артикул, цена за штуку, наличие */
+const goodsSku=a=>a&&a.attrs&&typeof a.attrs.sku==="string"&&a.cond==="new"?a.attrs.sku.trim():"";
 function card(a){
   adCache.set(a.id,a);
-  const n=shopGallery(a).length;
-  const tags=(PROMO.top.has(a.id)?'<span class="tag top">Топ</span>':"")+(a.is_demo?'<span class="tag demo">Пример объявления</span>':"")+(a.status==="sold"?'<span class="tag sold">Продано</span>':"")+(a.haggle&&a.price_type==="fixed"?'<span class="tag">Торг</span>':"")+(a.cond==="new"&&hasCond(a.cat)?'<span class="tag">Новое</span>':"")+(a.attrs&&a.attrs.delivery?`<span class="tag-dlv" title="Есть доставка" aria-label="Есть доставка">${TRUCK}</span>`:"");
-  return `<a class="card${a.status==="sold"?" is-sold":""}${PROMO.hl.has(a.id)?" is-hl":""}" href="#ad/${a.id}">
-    <div class="ph">${n?"":catPh(a.cat)}${n?`<img alt="${esc(a.title||"")}" loading="lazy" src="${esc(kandixPhoto(a,a.photos[0],true))}">`:""}${n>1?`<span class="np">${n} фото</span>`:""}
+  const n=shopGallery(a).length, sku=goodsSku(a);
+  const tags=(PROMO.top.has(a.id)?'<span class="tag top">Топ</span>':"")+(a.is_demo?'<span class="tag demo">Пример объявления</span>':"")+(a.status==="sold"?'<span class="tag sold">Продано</span>':"")+(a.haggle&&a.price_type==="fixed"?'<span class="tag">Торг</span>':"")+(sku?(a.status==="active"?'<span class="g-stock">В наличии</span>':""):a.cond==="new"&&hasCond(a.cat)?'<span class="tag">Новое</span>':"")+(a.attrs&&a.attrs.delivery?`<span class="tag-dlv" title="Есть доставка" aria-label="Есть доставка">${TRUCK}</span>`:"");
+  return `<a class="card${a.status==="sold"?" is-sold":""}${PROMO.hl.has(a.id)?" is-hl":""}${sku?" goods":""}" href="#ad/${a.id}">
+    <div class="ph">${sku?`<span class="g-sku" title="Артикул">${esc(sku)}</span>`:""}${n?"":catPh(a.cat)}${n?`<img alt="${esc(a.title||"")}" loading="lazy" src="${esc(kandixPhoto(a,a.photos[0],true))}">`:""}${n>1?`<span class="np">${n} фото</span>`:""}
       <button type="button" class="fav" data-fav="${a.id}" aria-pressed="${favs.has(a.id)}" aria-label="В избранное">${HEART}</button></div>
     <div class="cbody">${fmtPrice(a)}<div class="ctitle">${esc(a.title)}</div>${tags?`<div class="tags">${tags}</div>`:""}
       <div class="meta"><span>${esc(a.city)}${distOf(a)?", "+esc(distOf(a)):""}</span><span>${esc(fmtDate(a.bumped_at))}</span></div></div></a>`;
