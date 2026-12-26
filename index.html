@@ -1153,7 +1153,9 @@ const shopDuplicates = [["66-026","215NQA6AVA12FG северный мост AMD 
 function shopItem(ad){
  const first=ad.photos?.[0];
  if (!first || ad.user_id!=='f0358b8a-1613-41cc-85a3-50ee7bcb1313' || !first.startsWith(ad.user_id+'/') || !/\bKandix\b/i.test(ad.descr||'')) return null;
- const sku=ad.descr.match(/Артикул:\s*([^\s,;]+?)(?:\.(?=\s|$)|(?=\s|$))/i)?.[1];
+ const rawSku=ad.descr.match(/Артикул:[ \t]*([^\r\n]+?)(?:\.[ \t]*)?(?=\r?\n|$)/i)?.[1]?.trim();
+ const aliases={"62":"62 ","726":"726 ","740":"740 ","45027":"45027 ","110330":"110330 ","140744":"140744 ","620830":"620830 ","818813":" 818813","1173512":"1173512 ","1287824":"1287824 ","1321368118":" 1321368118","2816020300":"2816020300 ","FSM-05-01":"FSM-05-01 ","10-0018":"10-0018 ","00126213":"00126213 ","xrk-173":"xrk-173 ","00201293":"00201293 ","00201324":"00201324 ","00201327":"00201327 ","04GO00C":"04GO00C ","769748901810":"769748901810 ","769748901508":"769748901508 ","769748901505":"769748901505 "};
+ const sku=Object.hasOwn(aliases,rawSku)?aliases[rawSku]:rawSku;
  if (!sku) return null;
  const match=shopDuplicates.filter(([id,name])=>id===sku && (ad.title===name || ad.descr.startsWith(name+'\n')));
  return {sku,slug:match.length===1?match[0][2]:null};
