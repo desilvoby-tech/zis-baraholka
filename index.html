@@ -851,6 +851,8 @@ header .search{overflow:visible}
 /* ================= ДАННЫЕ ================= */
 /* 29.11.2026: районы областных центров — показываются в объявлении («Минск, Московский»), хранятся в attrs.district */
 const DISTRICTS={"Минск":["Заводской","Ленинский","Московский","Октябрьский","Партизанский","Первомайский","Советский","Фрунзенский","Центральный"],"Брест":["Ленинский","Московский"],"Витебск":["Железнодорожный","Октябрьский","Первомайский"],"Гомель":["Железнодорожный","Новобелицкий","Советский","Центральный"],"Гродно":["Ленинский","Октябрьский"],"Могилёв":["Ленинский","Октябрьский"]};
+/* 27.12.2026: пункт «Район не указан» в форме подачи; в базу не пишется, в объявлении виден только город */
+const NO_DISTRICT="none";
 const distOf=a=>{const x=a&&a.attrs&&a.attrs.district;return x&&DISTRICTS[a.city]&&DISTRICTS[a.city].includes(x)?x:""};
 const whereOf=a=>{const ds=distOf(a);return ds?a.city+", "+ds:(a.region&&a.region!==a.city?a.city+", "+a.region:a.city)};
 const REGIONS = {
@@ -1900,7 +1902,7 @@ async function renderPost(editId){
     <div class="panel">
       <div class="row2"><div class="field"><label for="pRegion">Область</label><select class="inp" id="pRegion">${regionOptions(d.region,"Введите область")}</select></div>
       <div class="field"><label for="pCity">Город</label><select class="inp" id="pCity">${d.region?cityOptions(d.region,d.city,"Введите город"):allCityOptions(d.city)}</select></div></div>
-      ${DISTRICTS[d.city]?`<div class="field"><label for="pDistrict">Район *</label><select class="inp" id="pDistrict" data-attr="district"><option value="">Выберите район</option>${DISTRICTS[d.city].map(x=>`<option ${d.attrs&&d.attrs.district===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>`:""}
+      ${DISTRICTS[d.city]?`<div class="field"><label for="pDistrict">Район *</label><select class="inp" id="pDistrict" data-attr="district"><option value="">Выберите район</option>${DISTRICTS[d.city].map(x=>`<option ${d.attrs&&d.attrs.district===x?"selected":""}>${esc(x)}</option>`).join("")}<option value="${NO_DISTRICT}" ${d.attrs&&d.attrs.district===NO_DISTRICT?"selected":""}>Район не указан</option></select></div>`:""}
       <div class="row2"><div class="field"><label for="pPhone">Телефон</label><input class="inp" id="pPhone" maxlength="20" inputmode="tel" placeholder="+375 29 123-45-67" value="${esc(d.phone||"")}" autocomplete="tel"></div>
       <label class="chk" style="align-self:end;padding-bottom:10px"><input type="checkbox" id="pShowPhone" ${d.show_phone?"checked":""}> Показывать телефон в объявлении</label></div>
       <p class="note">Покупатели смогут написать вам в сообщениях на сайте, даже если телефон скрыт.</p>
@@ -1931,7 +1933,7 @@ async function submitPost(e){
   const price=Number(String(d.price).replace(",",".").replace(/\s/g,""));
   const bad=asDraft?(!d.cat?"Выберите категорию.":d.title.length<3?"Для черновика укажите хотя бы заголовок (от 3 символов).":""):!d.cat?"Выберите категорию.":(c.postSubs.length&&!d.sub)?"Выберите подкатегорию.":d.title.length<3?"Заголовок должен быть не короче 3 символов.":
     (d.price_type==="fixed"&&d.cat!=="free"&&!(price>0))?"Укажите цену больше нуля или выберите «Договорная».":
-    !d.region||!d.city?"Укажите область и город.":DISTRICTS[d.city]&&!distOf(d)?"Укажите район — покупатели видят его в объявлении («Минск, Фрунзенский»).":(d.show_phone&&d.phone.replace(/\D/g,"").length<7)?"Укажите телефон или снимите галочку «Показывать телефон».":
+    !d.region||!d.city?"Укажите область и город.":DISTRICTS[d.city]&&!distOf(d)&&!(d.attrs&&d.attrs.district===NO_DISTRICT)?"Укажите район или выберите «Район не указан».":(d.show_phone&&d.phone.replace(/\D/g,"").length<7)?"Укажите телефон или снимите галочку «Показывать телефон».":
     c.fields.some(f=>f.t==="num"&&d.attrs[f.k]&&!/^\d+([.,]\d+)?$/.test(d.attrs[f.k]))?"В числовых полях укажите только число.":"";
   if(bad){er.textContent=bad;er.hidden=false;er.scrollIntoView({block:"center"});return}
   er.hidden=true; const btn=asDraft?$("#pDraft"):$("#pSubmit"), btnTxt=btn.textContent; btn.disabled=true;
