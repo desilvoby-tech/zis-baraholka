@@ -1139,6 +1139,56 @@ async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(
 const CFG = window.ZIS_CONFIG||{};
 let sb=null, user=null, me=null, isAdmin=false, favs=new Set(), unread=0, catCounts={}, msgChannel=null;
 const photoUrl=(base,thumb)=>sb.storage.from("photos").getPublicUrl(base+(thumb?"_t":"")+".jpg").data.publicUrl;
+// Resolve only the first image of verified Kandix listings. Keep storage as fallback.
+const kandixImages = new Map(), kandixFallback = new Map(), kandixFailed = new Set();
+let kandixCatalog;
+function kandixPhoto(ad, path, thumb) {
+  const original = photoUrl(path, thumb);
+  if (!path || path !== ad.photos?.[0] || ad.user_id !== 'f0358b8a-1613-41cc-85a3-50ee7bcb1313' ||
+      !path.startsWith(ad.user_id+'/') || !/\bKandix\b/i.test(ad.descr||'')) return original;
+  const sku = ad.descr.match(/Артикул:\s*([^\s,;]+?)(?:\.(?=\s|$)|(?=\s|$))/i)?.[1];
+  if (!sku) return original;
+  if (!kandixCatalog) {
+    const apply = img => {
+      const url = kandixImages.get(img.src);
+      if (url && !kandixFailed.has(url)) img.src = url;
+    };
+    document.addEventListener('error', e => {
+      const img = e.target;
+      if (!(img instanceof HTMLImageElement)) return;
+      const fallback = kandixFallback.get(img.src);
+      if (fallback) { kandixFailed.add(img.src); img.src = fallback; }
+    }, true);
+    new MutationObserver(records => {
+      for (const r of records) {
+        if (r.type === 'attributes') { if (r.target.tagName === 'IMG') apply(r.target); continue; }
+        for (const el of r.addedNodes) if (el.nodeType === 1) {
+          if (el.tagName === 'IMG') apply(el);
+          else el.querySelectorAll('img').forEach(apply);
+        }
+      }
+    }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['src']});
+    kandixCatalog = fetch('/kandix-images.json?v=88f53cf5').then(r=>r.ok?r.json():{}).catch(()=>({}));
+  }
+  if (!kandixImages.has(original)) {
+    kandixImages.set(original,null);
+    kandixCatalog.then(rows=>{
+      const slug=rows[sku];
+      if (typeof slug!=='string' || !/^[a-z0-9_-]+$/.test(slug)) return;
+      for(const small of [true,false]){
+        const source=photoUrl(path,small);
+        const url='https://shop.kandix.by/'+(small?'img/'+slug+'/1.jpg':'wm/'+slug+'/1.webp');
+        kandixImages.set(source,url);
+        kandixFallback.set(url,source);
+        document.querySelectorAll('img[src="'+CSS.escape(source)+'"]').forEach(img=>{
+          if (!kandixFailed.has(url)) img.src=url;
+        });
+      }
+    });
+  }
+  return original;
+}
+
 const avatarUrl=base=>/^https?:/.test(base)?base:sb.storage.from("photos").getPublicUrl(base+".jpg").data.publicUrl;
 const profCache=new Map();
 /* ---- платное продвижение: тарифы (цена в BYN, считает база) ---- */
@@ -1219,7 +1269,7 @@ function card(a){
   const n=(a.photos||[]).length;
   const tags=(PROMO.top.has(a.id)?'<span class="tag top">Топ</span>':"")+(a.is_demo?'<span class="tag demo">Пример объявления</span>':"")+(a.status==="sold"?'<span class="tag sold">Продано</span>':"")+(a.haggle&&a.price_type==="fixed"?'<span class="tag">Торг</span>':"")+(a.cond==="new"&&hasCond(a.cat)?'<span class="tag">Новое</span>':"")+(a.attrs&&a.attrs.delivery?`<span class="tag-dlv" title="Есть доставка" aria-label="Есть доставка">${TRUCK}</span>`:"");
   return `<a class="card${a.status==="sold"?" is-sold":""}${PROMO.hl.has(a.id)?" is-hl":""}" href="#ad/${a.id}">
-    <div class="ph">${n?"":catPh(a.cat)}${n?`<img alt="${esc(a.title||"")}" loading="lazy" src="${esc(photoUrl(a.photos[0],true))}">`:""}${n>1?`<span class="np">${n} фото</span>`:""}
+    <div class="ph">${n?"":catPh(a.cat)}${n?`<img alt="${esc(a.title||"")}" loading="lazy" src="${esc(kandixPhoto(a,a.photos[0],true))}">`:""}${n>1?`<span class="np">${n} фото</span>`:""}
       <button type="button" class="fav" data-fav="${a.id}" aria-pressed="${favs.has(a.id)}" aria-label="В избранное">${HEART}</button></div>
     <div class="cbody">${fmtPrice(a)}<div class="ctitle">${esc(a.title)}</div>${tags?`<div class="tags">${tags}</div>`:""}
       <div class="meta"><span>${esc(a.city)}${distOf(a)?", "+esc(distOf(a)):""}</span><span>${esc(fmtDate(a.bumped_at))}</span></div></div></a>`;
@@ -1676,8 +1726,8 @@ async function renderAd(id,fresh){
   view().innerHTML=`<div class="crumbs"><a href="#">Главная</a>›<a href="#" data-gocat="${esc(a.cat)}">${esc(c.name)}</a>${a.sub?`›<a href="#" data-gocat="${esc(a.cat)}" data-gosub="${esc(a.sub)}">${esc(a.sub)}</a>`:""}</div>
   <div class="adpage">
     <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
-      <div class="gal"><div class="main">${photos.length?`<img id="mMain" alt="${esc(a.title)}" src="${esc(photoUrl(photos[0]))}">`:catPh(a.cat,true)}</div>
-        ${photos.length>1?`<div class="thumbs">${photos.map((p,i)=>`<button data-th="${i}" aria-current="${i===0}" aria-label="Фото ${i+1}"><img alt="" loading="lazy" src="${esc(photoUrl(p,true))}"></button>`).join("")}</div>`:""}</div>
+      <div class="gal"><div class="main">${photos.length?`<img id="mMain" alt="${esc(a.title)}" src="${esc(kandixPhoto(a,photos[0],false))}">`:catPh(a.cat,true)}</div>
+        ${photos.length>1?`<div class="thumbs">${photos.map((p,i)=>`<button data-th="${i}" aria-current="${i===0}" aria-label="Фото ${i+1}"><img alt="" loading="lazy" src="${esc(kandixPhoto(a,p,true))}"></button>`).join("")}</div>`:""}</div>
       ${attrs?`<div class="box"><h2 class="sub2">Характеристики</h2><dl class="attrs">${attrs}</dl></div>`:""}
       <div class="box"><h2 class="sub2">Описание</h2>${(()=>{const [dt,mv]=splitMoved(a.descr);return `<div class="desc">${dt?esc(dt):'<span class="note">Продавец не добавил описание.</span>'}</div>${mv?`<p class="ext-note">${esc(mv)}</p>`:""}`})()}
         <dl class="kv">${hasCond(a.cat)?`<dt>Состояние</dt><dd>${a.cond==="new"?"Новое":"Б/у"}</dd>`:""}<dt>Где</dt><dd>${esc(whereOf(a))}</dd><dt>Размещено</dt><dd>${esc(fmtDate(a.created_at))}${a.bumped_at!==a.created_at?` · поднято ${esc(fmtDate(a.bumped_at))}`:""}</dd><dt>Просмотры</dt><dd>${a.views}</dd><dt>Номер</dt><dd>${a.id}</dd></dl></div>
@@ -1871,7 +1921,7 @@ function myRow(a,st,fc){
     sold:[B("activate","Вернуть в продажу"),B("archive","В архив")],
     archived:[B("activate","Активировать","",false),`<a class="btn sec sm" href="#edit/${a.id}">Редактировать</a>`]}[a.status]||[];
   return `<div class="mrow"><label class="mchk"><input type="checkbox" data-sel="${a.id}" ${mySel.has(a.id)?"checked":""} aria-label="Выбрать"></label>
-    <a class="mph" href="#ad/${a.id}">${n?`<img alt="${esc(a.title||"")}" loading="lazy" src="${esc(photoUrl(a.photos[0],true))}">`:catPh(a.cat)}</a>
+    <a class="mph" href="#ad/${a.id}">${n?`<img alt="${esc(a.title||"")}" loading="lazy" src="${esc(kandixPhoto(a,a.photos[0],true))}">`:catPh(a.cat)}</a>
     <div class="minfo"><a class="mtitle" href="#ad/${a.id}">${esc(a.title)}</a>${a.status==="draft"?'<span class="note">Черновик</span>':fmtPrice(a)}
       <div class="note">${esc(a.city||"")}${a.status==="draft"?"":" · "+(a.status==="active"?"поднято ":"")+esc(fmtDate(a.bumped_at))}</div>
       ${a.status==="draft"?"":`<div class="mstat"><span title="Просмотров всего">${IC_EYE}${a.views||0}</span><span title="Просмотров за ${myRange} дн.">+${s.views||0}</span><span title="Показов телефона за ${myRange} дн.">${IC_TEL}${s.phone_views||0}</span><span title="В избранном">${IC_HEART}${fc[a.id]||0}</span><span title="Новых чатов за ${myRange} дн.">${IC_CHAT}${s.chats||0}</span></div>`}</div>
