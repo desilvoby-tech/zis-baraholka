@@ -1216,7 +1216,7 @@ function kandixPhoto(ad,path,thumb) {
   if (!kandixImages.has(original)) {
     kandixImages.set(original,null);
     kandixCatalog.then(rows=>{
-      const examples = {"20-0063":"00000009745","20-0045":"00000009729","20-0038":"03AT52"};
+      const examples = {"20-0063":"00000009745","20-0045":"00000009729","20-0038":"03AT52","03AT44":"00000014583","00124194":"20-1040","80-031":"80-846"};
       const sample = Object.hasOwn(examples,sku) ? rows[examples[sku]] : null;
       const slug=sample || item.slug || rows[sku];
       if (typeof slug!=='string' || !/^[a-z0-9_-]+$/.test(slug)) return;
