@@ -1634,18 +1634,22 @@ async function paintTop(){
   if(!data.length||!$("#topAds")) return;
   $("#topAds").innerHTML=`<h2 class="sub2">Топ-объявления</h2>${grid(data,false)}`;
 }
-/* 15.12.2026: выбран город или область — показать объявления с доставкой из других городов (по просьбе владельца, Nout-4) */
-async function paintDlv(){
-  const box=$("#dlvAds"); if(!box) return; box.innerHTML="";
-  if(!(S.region||S.city)||S.user||layoutMode==="map") return;
-  const key=JSON.stringify(S); paintDlv.k=key;
+/* 15.12.2026: выбран город или область — показать объявления с доставкой из других городов (по просьбе владельца, Nout-4).
+   27.12.2026: товары с доставкой по Беларуси видны в любом городе: не 8 штук, а весь список порциями по 40 с кнопкой «Показать ещё» */
+async function paintDlv(more){
+  const box=$("#dlvAds"); if(!box) return;
+  if(!(S.region||S.city)||S.user||layoutMode==="map"){box.innerHTML="";return}
+  const key=JSON.stringify(S), off=more?(paintDlv.off||0):0;
+  if(!more){paintDlv.k=key;paintDlv.items=[];paintDlv.off=0;paintDlv.total=0;box.innerHTML=""}
   try{
-    const {data,error}=await sb.rpc("search_ads",{p:searchParams({...S,region:"",city:"",eq:{...(S.eq||{}),delivery:"1"}},0,40)});
+    const {data,error}=await sb.rpc("search_ads",{p:searchParams({...S,region:"",city:"",eq:{...(S.eq||{}),delivery:"1"}},off,PAGE)});
     if(error||paintDlv.k!==key) return;
-    const items=((data&&data.items)||[]).filter(a=>a.region!==S.region&&a.city!==S.city).slice(0,8);
-    const b2=$("#dlvAds"); if(!items.length||!b2) return;
+    const got=(data&&data.items)||[]; paintDlv.total=(data&&data.total)||0; paintDlv.off=off+got.length;
+    paintDlv.items=paintDlv.items.concat(got.filter(a=>a.region!==S.region&&a.city!==S.city));
+    const b2=$("#dlvAds"); if(!paintDlv.items.length||!b2) return;
     const where=S.city?"г. "+S.city:(S.region==="Минск"?"Минск":"вашу область");
-    b2.innerHTML=`<h2 class="sub2">С доставкой в ${esc(where)} — из других городов</h2>${grid(items,layoutMode==="list")}<div class="more"><button class="btn sec" id="dlvAll">Все объявления с доставкой</button></div>`;
+    b2.innerHTML=`<h2 class="sub2">С доставкой в ${esc(where)} — из других городов</h2>${grid(paintDlv.items,layoutMode==="list")}`+(paintDlv.off<paintDlv.total&&got.length?`<div class="more"><button class="btn sec" id="dlvMore">Показать ещё</button></div>`:"")+`<div class="more"><button class="btn sec" id="dlvAll">Все объявления с доставкой</button></div>`;
+    const m=$("#dlvMore"); if(m) m.onclick=()=>{m.disabled=true;paintDlv(true)};
     const b=$("#dlvAll"); if(b) b.onclick=()=>{S.region="";S.city="";S.eq={...(S.eq||{}),delivery:"1"};goHome()};
   }catch(_){}
 }
