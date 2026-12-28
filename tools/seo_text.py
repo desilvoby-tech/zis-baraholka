@@ -79,7 +79,7 @@ def fetch_ads():
     cols = "id,cat,sub,price,price_type,city,created_at,bumped_at,is_demo"
     while True:
         q = "%s/rest/v1/ads?select=%s&status=eq.active&order=id.asc&limit=1000&offset=%d" % (url, cols, off)
-        req = urllib.request.Request(q, headers={"apikey": key, "Authorization": "Bearer " + key})
+        req = urllib.request.Request(q, headers={"apikey": key, "Authorization": "Bearer " + key, "User-Agent": "abisto-bot/1.0"})
         with urllib.request.urlopen(req, timeout=60) as r:
             b = json.loads(r.read().decode("utf-8"))
         out += b
