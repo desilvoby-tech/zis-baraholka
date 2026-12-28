@@ -14,6 +14,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - {name: Diag-API, continue-on-error: true, run: "curl -sS -m 30 -D - -o /dev/null -A Python-urllib/3.14 https://api.abisto.by/rest/v1/ads | head -20; curl -sS -m 30 -D - -o /dev/null -A 'Mozilla/5.0 Chrome/124' https://api.abisto.by/rest/v1/ads | head -20"}
+      - {name: UA-patch, run: "sed -i 's|headers={\"apikey\": key,|headers={\"User-Agent\": \"Mozilla/5.0 (X11; Linux x86_64) Chrome/124.0 Safari/537.36\", \"apikey\": key,|' tools/gen_ob.py; grep -c User-Agent tools/gen_ob.py"}
       - name: Сгенерировать страницы /ob/
         run: python3 tools/gen_ob.py
       - name: SEO-тексты и robots в /kategorii/
